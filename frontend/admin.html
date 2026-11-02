@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة الإدارة — تخرج فين</title>
+  <meta name="description" content="لوحة إدارة تخرج فين: مراجعة الاقتراحات والبلاغات.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    main.admin { max-width: 1000px; padding-top: 30px; }
+    .admin h1 { font-size: 2rem; margin-bottom: 6px; }
+    .login { max-width: 440px; margin: 60px auto; padding: 32px; display: grid; gap: 14px; text-align: center; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 26px 0; }
+    .stats .stat b { font-size: 1.8rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .tabs .seg { flex: 0 1 auto; }
+    .rows { display: grid; gap: 12px; }
+    .row { padding: 18px 20px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: start; animation: rise .4s var(--ease) both; }
+    .row h3 { font-size: 1.1rem; }
+    .row p { color: var(--muted); font-size: .92rem; white-space: pre-wrap; }
+    .row .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn.ok { background: rgba(56, 217, 150, .15); border-color: rgba(56, 217, 150, .4); color: var(--ok); }
+    .btn.no { background: rgba(255, 93, 115, .12); border-color: rgba(255, 93, 115, .35); color: var(--bad); }
+    .row .fix { display: grid; grid-template-columns: 180px 1fr auto; gap: 8px; margin-top: 12px; align-items: center; }
+    .row .fix input { min-width: 0; }
+    @media (max-width: 700px) { .stats { grid-template-columns: 1fr 1fr; } .row { grid-template-columns: 1fr; } .row .fix { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><div class="grain"></div></div>
+
+  <header class="nav scrolled">
+    <a class="brand" href="index.html" id="brand-link"><span class="brand-mark">🧭</span> تخرج <span class="grad">فين</span></a>
+    <nav class="nav-links" style="opacity:1;pointer-events:auto;position:static;transform:none;background:none;border:0;box-shadow:none;flex-direction:row;padding:0">
+      <a href="index.html" id="nav-home">← الموقع</a>
+    </nav>
+    <button class="btn sm ghost" id="logout" hidden>خروج</button>
+  </header>
+
+  <main class="admin">
+    <section id="login" class="card glass login" style="margin-top:60px">
+      <div style="font-size:2.6rem">🔐</div>
+      <h1>لوحة الإدارة</h1>
+      <p class="muted">ادخل الـ <code>ADMIN_TOKEN</code> اللي متظبط في السيرفر.</p>
+      <form id="login-form" style="display:grid;gap:12px">
+        <input type="password" id="token" placeholder="Admin token" required autocomplete="current-password">
+        <button class="btn primary" type="submit" id="login-btn">دخول</button>
+      </form>
+      <div id="login-msg" class="msg err"></div>
+    </section>
+
+    <section id="panel" hidden style="margin-top:20px">
+      <h1>لوحة <span class="grad">الإدارة</span></h1>
+      <p class="muted">راجع اقتراحات الأماكن وبلاغات المستخدمين.</p>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="tabs">
+        <div class="segmented sm seg" id="tab" role="radiogroup">
+          <label><input type="radio" name="tab" value="suggestions" checked><span>💡 الاقتراحات</span></label>
+          <label><input type="radio" name="tab" value="reports"><span>🚩 البلاغات</span></label>
+        </div>
+        <div class="select-wrap" style="max-width:200px"><select id="status"></select></div>
+        <button class="btn sm ghost" id="refresh">↻ تحديث</button>
+      </div>
+      <div class="rows" id="rows"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="admin.js"></script>
+</body>
+</html>
