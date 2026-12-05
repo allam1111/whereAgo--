@@ -1,0 +1,34 @@
+{
+  "governorate": "القاهرة",
+  "city": "كل أنحاء القاهرة",
+  "total_places": 1,
+  "categories": {
+    "كافيهات": [],
+    "سينما": [
+      {
+        "name": "Cinema Donia Porto Sokhna",
+        "category": "3.9(206) صالة سينما",
+        "rating": "3.9",
+        "reviews_count": "206",
+        "address": "PORTO SUKHNA ,Sukhna Zaafaran RD صالة سينما",
+        "phone": "01014331811",
+        "website": "",
+        "maps_url": "https://www.google.com/maps/place/Cinema+Donia+Porto+Sokhna/data=!4m7!3m6!1s0x1456f89b34c840d7:0xf40fac017a418fef!8m2!3d29.4445977!4d32.4799859!16s%2Fg%2F11c43r4tl5!19sChIJ10DINJv4VhQR749BegGsD_Q?authuser=0&hl=ar&g_ep=EgoyMDI2MTEyMy4wIJJjKgBIAVAD&rclk=1",
+        "image_url": "",
+        "price": 0,
+        "lat": "29.4445977",
+        "lng": "32.4799859",
+        "query_category": "سينما",
+        "governorate": "القاهرة",
+        "city": "كل أنحاء القاهرة"
+      }
+    ],
+    "أنشطة وترفيه": [],
+    "معالم وتاريخ": [],
+    "مولات وتسوق": [],
+    "متاحف": [],
+    "خروجات نيلية": [],
+    "حدائق ومتنزهات": [],
+    "مطاعم": []
+  }
+}
