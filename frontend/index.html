@@ -1,21 +1,29 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>تخرج فين — خطط خروجتك في القاهرة والجيزة</title>
-  <meta name="description" content="قولنا ميزانيتك ووقتك وإنتو كام نفر، وإحنا نرتبلك خروجة كاملة في القاهرة والجيزة: فسحة وأكل وكافيه، بالمواعيد والمواصلات والتكلفة.">
-  <meta name="theme-color" content="#0a0f1e">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>تخرج فين </title>
+  <meta name="description"
+    content="قولنا ميزانيتك ووقتك وإنتو كام فرد، وإحنا نرتبلك خروجة كاملة في القاهرة والجيزة: فسحة وأكل وكافيه، بالمواعيد والمواصلات والتكلفة.">
+  <meta name="theme-color" content="#f4efe6">
   <meta property="og:title" content="تخرج فين — خطط خروجتك في دقيقة">
   <meta property="og:description" content="خروجة كاملة على مقاس ميزانيتك ووقتك في القاهرة والجيزة.">
-  <meta property="og:image" content="assets/hero.png">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+  <meta property="og:image" content="assets/logo.png">
+  <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Readex+Pro:wght@500;600;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=36.0">
+  <link rel="stylesheet" href="chatbot.css?v=1.0">
+  <script src="ui-init.js?v=1.0"></script>
 </head>
+
 <body>
   <div class="bg" aria-hidden="true">
     <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
@@ -24,107 +32,119 @@
 
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
-    <a class="brand" href="#top" id="brand-link"><span class="brand-mark">🧭</span> تخرج <span class="grad">فين</span></a>
+    <a class="brand" href="#top" id="brand-link"><img src="assets/logo.png" alt="لوجو تخرج فين" class="brand-logo">تخرج
+      <span class="grad">فين</span></a>
     <nav class="nav-links" id="nav-links">
-      <a href="#how" id="nav-how">إزاي بتشتغل</a>
       <a href="#planner" id="nav-planner">خطط خروجتك</a>
       <a href="#places" id="nav-places">الأماكن</a>
+      <a href="#how" id="nav-how">إزاي بتشتغل</a>
       <a href="#suggest" id="nav-suggest">اقترح مكان</a>
     </nav>
-    <a class="btn primary sm nav-cta" href="#planner" id="nav-cta">ابدأ ✨</a>
-    <button class="burger" id="burger" aria-label="القايمة" aria-expanded="false"><span></span><span></span><span></span></button>
+    <button class="theme-switch" id="theme-toggle" onclick="toggleTheme()" aria-label="تغيير المظهر"
+      title="الوضع الليلي / الفاتح">
+      <span class="switch-track">
+        <span class="switch-icon sun" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.2" fill="none"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </span>
+        <span class="switch-thumb"></span>
+        <span class="switch-icon moon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </span>
+      </span>
+    </button>
+    <a class="btn primary sm nav-cta" href="#planner" id="nav-cta">ابدأ</a>
+    <button class="burger" id="burger" aria-label="القايمة"
+      aria-expanded="false"><span></span><span></span><span></span></button>
   </header>
 
   <main id="top">
     <!-- ============ HERO ============ -->
     <section class="hero">
       <div class="hero-text reveal">
-        <span class="eyebrow"><span class="dot"></span> القاهرة والجيزة · نسخة تجريبية</span>
         <h1>مش عارف <span class="grad">تخرج فين؟</span><br>إحنا نرتبهالك.</h1>
-        <p class="lead">قولنا ميزانيتك ووقتك وإنتو كام نفر، ونطلعلك خروجة كاملة — فسحة، أكل، وكافيه — بالمواعيد والمواصلات والتكلفة بالجنيه.</p>
+        <p class="lead">قولنا ميزانيتك ووقتك وإنتو كام فرد، ونطلعلك خروجة كاملة — فسحة، أكل، وكافيه — بالمواعيد
+          والمواصلات والتكلفة بالجنيه.</p>
         <div class="hero-actions">
-          <a class="btn primary big" href="#planner" id="hero-cta">رتبلي خروجة 🚀</a>
+          <a class="btn primary big" href="#planner" id="hero-cta">رتبلي خروجة</a>
           <a class="btn ghost big" href="#places" id="hero-explore">اتفرج على الأماكن</a>
         </div>
         <dl class="hero-stats" id="hero-stats">
-          <div><dt>مكان</dt><dd data-count="0" id="st-places">—</dd></div>
-          <div><dt>منطقة</dt><dd data-count="0" id="st-areas">—</dd></div>
-          <div><dt>تصنيف</dt><dd data-count="0" id="st-cats">—</dd></div>
+          <div>
+            <dt>مكان</dt>
+            <dd data-count="0" id="st-places">—</dd>
+          </div>
+          <div>
+            <dt>منطقة</dt>
+            <dd data-count="0" id="st-areas">—</dd>
+          </div>
+          <div>
+            <dt>تصنيف</dt>
+            <dd data-count="0" id="st-cats">—</dd>
+          </div>
         </dl>
       </div>
 
       <div class="hero-visual reveal" aria-hidden="true">
         <div class="hero-frame">
-          <img src="assets/hero.png" alt="" width="1024" height="1024" fetchpriority="high">
+          <img src="https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=1200&q=80"
+            alt="خروجات القاهرة" width="1024" height="1024" fetchpriority="high">
         </div>
-        <div class="float-card fc1">
-          <span class="fc-ico">🌳</span>
-          <div><b>حديقة الأزهر</b><small>17:20 → 19:30</small></div>
-        </div>
-        <div class="float-card fc2">
-          <span class="fc-ico">🍽️</span>
-          <div><b>عشا مصري</b><small>120 ج للفرد</small></div>
-        </div>
-        <div class="float-card fc3">
-          <span class="fc-ico ok">✔</span>
-          <div><b>في حدود الميزانية</b><small>340 / 400 ج</small></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ HOW ============ -->
-    <section id="how" class="how">
-      <div class="sec-head reveal">
-        <span class="eyebrow">٣ خطوات بس</span>
-        <h2>إزاي <span class="grad">بتشتغل؟</span></h2>
-      </div>
-      <div class="how-grid">
-        <article class="how-card reveal">
-          <span class="how-num">١</span>
-          <div class="how-ico">📍</div>
-          <h3>قولنا إنت فين</h3>
-          <p>اختار منطقتك أو سيبنا نحدد موقعك بالـ GPS.</p>
-        </article>
-        <article class="how-card reveal">
-          <span class="how-num">٢</span>
-          <div class="how-ico">💸</div>
-          <h3>ميزانيتك ووقتك</h3>
-          <p>كام جنيه للفرد، كام ساعة، وعايزين فسحة ولا أكل ولا قعدة كافيه.</p>
-        </article>
-        <article class="how-card reveal">
-          <span class="how-num">٣</span>
-          <div class="how-ico">🗺️</div>
-          <h3>استلم خطتك</h3>
-          <p>جدول بالمواعيد، المسافات، وتكلفة المواصلات — وعلى الخريطة كمان.</p>
-        </article>
       </div>
     </section>
 
     <!-- ============ PLANNER ============ -->
     <section id="planner" class="planner">
       <div class="sec-head reveal">
-        <span class="eyebrow">المخطط الذكي</span>
-        <h2>🗺️ خطط <span class="grad">خروجتك</span></h2>
-        <p class="muted">كل ما تدّينا تفاصيل أكتر، الخطة تطلع أدق.</p>
+        <span class="eyebrow">المخطط التفاعلي</span>
+        <h2>خطط <span class="grad">خروجتك</span></h2>
+        <p class="muted">حدّد ميزانيتك ووقتك وإنتو كام فرد، وإحنا هنرتبلك جدول كامل بالأماكن والمواعيد.</p>
       </div>
 
-      <div class="planner-wrap">
+      <div class="planner-wrap" id="manual-planner-wrap">
         <form id="plan-form" class="card glass plan-form reveal" novalidate>
           <!-- Location -->
           <div class="field full">
-            <span class="label">📍 إنت فين دلوقتي؟</span>
+            <span class="label">إنت فين دلوقتي؟</span>
             <div class="loc-row">
               <div class="select-wrap">
-                <select id="f-area" aria-label="المنطقة"></select>
+                <select id="f-gov" aria-label="المحافظة">
+                  <option value="القاهرة">القاهرة</option>
+                  <option value="الجيزة">الجيزة</option>
+                </select>
               </div>
-              <button type="button" class="btn ghost icon-btn" id="f-gps" title="استخدم موقعي">📡 <span>موقعي</span></button>
+              <div class="select-wrap">
+                <select id="f-area" aria-label="المنطقة">
+                  <option value="وسط البلد">وسط البلد</option>
+                  <option value="المعادي">المعادي</option>
+                  <option value="الزمالك">الزمالك</option>
+                  <option value="مدينة نصر">مدينة نصر</option>
+                  <option value="مصر الجديدة">مصر الجديدة</option>
+                  <option value="التجمع الخامس">التجمع الخامس</option>
+                </select>
+              </div>
+              <button type="button" class="btn ghost icon-btn" id="f-gps" title="استخدم موقعي">
+                <span>موقعي</span></button>
             </div>
             <small class="hint" id="f-loc-hint"></small>
           </div>
 
           <!-- People -->
           <div class="field">
-            <span class="label">👥 عددكم</span>
+            <span class="label">عددكم</span>
             <div class="stepper" data-for="f-people">
               <button type="button" class="step" data-step="-1" id="people-minus" aria-label="أقل">−</button>
               <input type="number" id="f-people" min="1" max="30" value="2" aria-label="عدد الأفراد">
@@ -134,20 +154,35 @@
 
           <!-- Start time -->
           <div class="field">
-            <span class="label">🕔 هتبدأوا إمتى؟</span>
+            <span class="label">هتبدأوا إمتى؟</span>
             <div class="time-row">
               <input type="time" id="f-start" value="17:00" aria-label="وقت البداية">
-              <div class="select-wrap"><select id="f-day" aria-label="اليوم"></select></div>
+              <div class="select-wrap"><select id="f-day" aria-label="اليوم">
+                  <option value="sat">السبت</option>
+                  <option value="sun">الأحد</option>
+                  <option value="mon">الاثنين</option>
+                  <option value="tue">الثلاثاء</option>
+                  <option value="wed">الأربعاء</option>
+                  <option value="thu">الخميس</option>
+                  <option value="fri">الجمعة</option>
+                </select></div>
             </div>
           </div>
 
           <!-- Budget -->
           <div class="field full">
             <div class="label-row">
-              <span class="label">💸 الميزانية للفرد</span>
-              <output class="val" id="f-budget-out">400 ج</output>
+              <span class="label">الميزانية للكل</span>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <input type="number" id="f-budget-num" min="0" step="25" value="400" aria-label="الميزانية للكل بالجنيه"
+                  style="width:105px; text-align:center; font-weight:800; color:var(--amber); background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:4px 8px;">
+                <output class="val" id="f-budget-out">ج</output>
+                <button type="button" class="pill-toggle" id="budget-unlimited-btn"
+                  style="padding:4px 10px; font-size:0.8rem;">بدون حد أقصى</button>
+              </div>
             </div>
-            <input type="range" id="f-budget" min="50" max="2000" step="25" value="400" class="range" aria-label="الميزانية للفرد">
+            <input type="range" id="f-budget" min="50" max="5000" step="25" value="400" class="range"
+              aria-label="الميزانية للكل">
             <div class="presets" id="budget-presets">
               <button type="button" data-v="150">على القد</button>
               <button type="button" data-v="400">متوسط</button>
@@ -159,42 +194,44 @@
           <!-- Hours -->
           <div class="field">
             <div class="label-row">
-              <span class="label">⏳ المدة</span>
+              <span class="label">المدة</span>
               <output class="val" id="f-hours-out">5 ساعات</output>
             </div>
-            <input type="range" id="f-hours" min="1" max="12" step="0.5" value="5" class="range" aria-label="عدد الساعات">
+            <input type="range" id="f-hours" min="1" max="12" step="0.5" value="5" class="range"
+              aria-label="عدد الساعات">
           </div>
 
           <!-- Radius -->
           <div class="field">
             <div class="label-row">
-              <span class="label">🧭 أقصى مسافة</span>
+              <span class="label">أقصى مسافة</span>
               <output class="val" id="f-radius-out">15 كم</output>
             </div>
-            <input type="range" id="f-radius" min="2" max="60" step="1" value="15" class="range" aria-label="أقصى مسافة">
+            <input type="range" id="f-radius" min="2" max="60" step="1" value="15" class="range"
+              aria-label="أقصى مسافة">
           </div>
 
           <!-- Transport -->
           <div class="field full">
-            <span class="label">🚗 هتتحركوا بإيه؟</span>
+            <span class="label">هتتحركوا بإيه؟</span>
             <div class="segmented" id="f-transport" role="radiogroup">
-              <label><input type="radio" name="transport" value="ride" checked><span>🚕 أوبر / كريم</span></label>
-              <label><input type="radio" name="transport" value="car"><span>🚗 عربيتي</span></label>
-              <label><input type="radio" name="transport" value="public"><span>🚇 مواصلات</span></label>
-              <label><input type="radio" name="transport" value="walk"><span>🚶 مشي</span></label>
+              <label><input type="radio" name="transport" value="ride" checked><span>أوبر / كريم</span></label>
+              <label><input type="radio" name="transport" value="car"><span>عربيتي</span></label>
+              <label><input type="radio" name="transport" value="public"><span>مواصلات</span></label>
+              <label><input type="radio" name="transport" value="walk"><span>مشي</span></label>
             </div>
           </div>
 
           <!-- Wants -->
           <fieldset class="field full">
-            <legend class="label">✨ عايزين إيه؟ <small class="muted">— اختار بالترتيب اللي يعجبك</small></legend>
+            <legend class="label">عايزين إيه؟<small class="muted">— اختار بالترتيب اللي يعجبك</small></legend>
             <div class="chips" id="wants">
-              <button type="button" class="chip" data-want="activity">🎡 فسحة</button>
-              <button type="button" class="chip" data-want="culture">🏛️ ثقافة</button>
-              <button type="button" class="chip" data-want="walk">🚶 مشي وطبيعة</button>
-              <button type="button" class="chip" data-want="fun">🎬 ترفيه</button>
-              <button type="button" class="chip" data-want="food">🍽️ أكل</button>
-              <button type="button" class="chip" data-want="coffee">☕ كافيه</button>
+              <button type="button" class="chip" data-want="activity">فسحة</button>
+              <button type="button" class="chip" data-want="culture">ثقافة</button>
+              <button type="button" class="chip" data-want="walk">مشي وطبيعة</button>
+              <button type="button" class="chip" data-want="fun">ترفيه</button>
+              <button type="button" class="chip" data-want="food">أكل</button>
+              <button type="button" class="chip" data-want="coffee">كافيه</button>
             </div>
             <div class="order-preview" id="wants-order" aria-live="polite"></div>
           </fieldset>
@@ -202,18 +239,25 @@
           <label class="toggle full" for="f-families">
             <input type="checkbox" id="f-families">
             <span class="track"><span class="thumb"></span></span>
-            <span>👨‍👩‍👧 أماكن مناسبة للعائلات بس</span>
+            <span>أماكن مناسبة للعائلات بس</span>
           </label>
 
           <button class="btn primary big full submit" id="plan-submit" type="submit">
-            <span class="btn-label">رتبلي الخروجة 🚀</span>
+            <span class="btn-label">رتبلي الخروجة</span>
             <span class="spinner" aria-hidden="true"></span>
           </button>
         </form>
 
         <div id="plan-result" class="plan-result" aria-live="polite">
           <div class="empty-state card glass">
-            <div class="empty-ico">🧭</div>
+            <div class="empty-ico">
+              <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor"
+                  fill-opacity="0.18"></polygon>
+              </svg>
+            </div>
             <h3>خطتك هتظهر هنا</h3>
             <p class="muted">املا التفاصيل ودوس «رتبلي الخروجة».</p>
           </div>
@@ -225,39 +269,32 @@
     <section id="places" class="places-sec">
       <div class="sec-head reveal">
         <span class="eyebrow">دليل الأماكن</span>
-        <h2>📍 اكتشف <span class="grad">الأماكن</span></h2>
+        <h2>اكتشف <span class="grad">الأماكن</span></h2>
       </div>
 
       <div class="cat-rail reveal" id="cat-rail" role="tablist" aria-label="التصنيفات">
-        <button class="cat active" data-cat="" id="cat-all">✨ الكل</button>
+        <button class="cat active" data-cat="" id="cat-all">الكل</button>
       </div>
 
       <div class="filters card glass reveal">
         <div class="search">
-          <span aria-hidden="true">🔎</span>
+          <span aria-hidden="true"></span>
           <input type="search" id="q" placeholder="ابحث باسم المكان…" aria-label="بحث">
         </div>
         <div class="select-wrap">
           <select id="sort" aria-label="الترتيب">
-            <option value="rating">⭐ الأعلى تقييماً</option>
-            <option value="price">💰 الأرخص</option>
-            <option value="distance" disabled>📏 الأقرب</option>
+            <option value="rating">الأعلى تقييماً</option>
+            <option value="newest">الأحدث إضافة</option>
+            <option value="distance">الأقرب</option>
           </select>
         </div>
-        <div class="select-wrap">
-          <select id="max-cost" aria-label="أقصى تكلفة">
-            <option value="">أي سعر</option>
-            <option value="0">مجاني</option>
-            <option value="100">لحد 100 ج</option>
-            <option value="200">لحد 200 ج</option>
-            <option value="400">لحد 400 ج</option>
-          </select>
-        </div>
-        <label class="pill-toggle" for="open-now"><input type="checkbox" id="open-now"><span>🟢 مفتوح دلوقتي</span></label>
-        <label class="pill-toggle" for="near-me"><input type="checkbox" id="near-me"><span>📡 قريب مني</span></label>
+        <label class="pill-toggle" for="open-now"><input type="checkbox" id="open-now"><span>مفتوح
+            دلوقتي</span></label>
+        <label class="pill-toggle" for="near-me"><input type="checkbox" id="near-me"><span>قريب مني</span></label>
         <div class="view-switch" role="tablist" aria-label="طريقة العرض">
-          <button class="active" data-view="grid" id="view-grid" title="شبكة">▦</button>
-          <button data-view="map" id="view-map" title="خريطة">🗺️</button>
+          <button class="active" data-view="grid" id="view-grid" title="شبكة"
+            style="font-size:0.8rem; font-weight:700;">شبكة</button>
+          <button data-view="map" id="view-map" title="خريطة" style="font-size:0.8rem; font-weight:700;">خريطة</button>
         </div>
       </div>
 
@@ -269,6 +306,7 @@
 
       <div id="places-count" class="count muted"></div>
       <div id="places-grid" class="places"></div>
+      <div id="places-more-wrap" style="text-align:center; margin-top:24px;"></div>
       <div id="places-map" class="map big-map" hidden></div>
     </section>
 
@@ -277,7 +315,7 @@
       <div class="suggest-card card glass reveal">
         <div class="suggest-intro">
           <span class="eyebrow">ساعدنا نكبر</span>
-          <h2>💡 تعرف <span class="grad">مكان حلو؟</span></h2>
+          <h2>تعرف <span class="grad">مكان حلو؟</span></h2>
           <p class="muted">اقترح مكان جديد، أو لو إنت صاحب مكان سجّله عندنا. كل الاقتراحات بتتراجع قبل ما تظهر.</p>
           <ul class="perks">
             <li>✔ مجاني تماماً</li>
@@ -287,14 +325,25 @@
         </div>
         <form id="sg-form" class="sg-form">
           <div class="segmented sm full" id="sg-kind" role="radiogroup">
-            <label><input type="radio" name="sg-kind" value="user" checked><span>🙋 أنا زائر</span></label>
-            <label><input type="radio" name="sg-kind" value="owner"><span>🏪 صاحب المكان</span></label>
+            <label><input type="radio" name="sg-kind" value="user" checked><span>أنا زائر</span></label>
+            <label><input type="radio" name="sg-kind" value="owner"><span>صاحب المكان</span></label>
           </div>
           <label class="field full">اسم المكان *
             <input id="sg-name" required minlength="2" maxlength="200" placeholder="مثلاً: كافيه على النيل">
           </label>
           <label class="field">التصنيف
-            <span class="select-wrap"><select id="sg-cat"><option value="">— اختار —</option></select></span>
+            <span class="select-wrap"><select id="sg-cat">
+                <option value=""> اختار </option>
+                <option value="cafe">كافيهات</option>
+                <option value="restaurant">مطاعم</option>
+                <option value="park">حدائق ومتنزهات</option>
+                <option value="entertainment">أنشطة وترفيه</option>
+                <option value="historical">معالم وتاريخ</option>
+                <option value="museum">متاحف</option>
+                <option value="cinema">سينما</option>
+                <option value="mall">مولات وتسوق</option>
+                <option value="nile">خروجات نيلية</option>
+              </select></span>
           </label>
           <label class="field">المنطقة
             <input id="sg-area" placeholder="مثلاً: المعادي">
@@ -306,33 +355,101 @@
             <input id="sg-contact" maxlength="200" placeholder="موبايل أو إيميل (اختياري)">
           </label>
           <div class="field full loc-pick">
-            <button type="button" class="btn ghost sm" id="sg-loc">📍 أنا في المكان دلوقتي — خد موقعي</button>
+            <button type="button" class="btn ghost sm" id="sg-loc">أنا في المكان دلوقتي — خد موقعي</button>
             <small class="hint" id="sg-loc-hint"></small>
           </div>
-          <label class="field full">ملاحظات
-            <textarea id="sg-notes" rows="3" maxlength="2000" placeholder="إيه اللي يميّزه؟ المواعيد؟ أي حاجة تفيد…"></textarea>
+          <label class="field full">صورة المكان (اختياري)
+            <input type="file" id="sg-img-file" accept="image/*">
+            <small class="hint" id="sg-img-hint"></small>
           </label>
-          <button class="btn primary full" type="submit" id="sg-submit">ابعت الاقتراح ❤️</button>
+          <label class="field full">ملاحظات
+            <textarea id="sg-notes" rows="3" maxlength="2000"
+              placeholder="إيه اللي يميّزه؟ المواعيد؟ أي حاجة تفيد…"></textarea>
+          </label>
+          <button class="btn primary full" type="submit" id="sg-submit">ابعت الاقتراح</button>
           <div id="sg-msg" class="msg full" role="status"></div>
         </form>
+      </div>
+    </section>
+
+    <!-- ============ HOW (٣ خطوات بس) ============ -->
+    <section id="how" class="how">
+      <div class="sec-head reveal">
+        <span class="eyebrow">٣ خطوات بس</span>
+        <h2>إزاي <span class="grad">بتشتغل؟</span></h2>
+      </div>
+      <div class="how-grid">
+        <article class="how-card reveal">
+          <div class="how-ico">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </div>
+          <h3>قولنا إنت فين</h3>
+          <p>اختار منطقتك أو سيبنا نحدد موقعك بالـ GPS.</p>
+        </article>
+        <article class="how-card reveal">
+          <div class="how-ico">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+              <circle cx="12" cy="12" r="2"></circle>
+              <path d="M6 12h.01M18 12h.01"></path>
+            </svg>
+          </div>
+          <h3>ميزانيتك ووقتك</h3>
+          <p>كام جنيه للفرد، كام ساعة، وعايزين فسحة ولا أكل ولا قعدة كافيه.</p>
+        </article>
+        <article class="how-card reveal">
+          <div class="how-ico">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+              <line x1="8" y1="2" x2="8" y2="18"></line>
+              <line x1="16" y1="6" x2="16" y2="22"></line>
+            </svg>
+          </div>
+          <h3>استلم خطتك</h3>
+          <p>جدول بالمواعيد، المسافات، وتكلفة المواصلات وعلى الخريطة كمان.</p>
+        </article>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="foot-inner">
-      <a class="brand" href="#top">🧭 تخرج <span class="grad">فين</span></a>
-      <p class="muted">صُنع بحب في مصر 🇪🇬 — الأسعار والمواعيد تقديرية لحد ما تتراجع، اتأكد قبل ما تنزل.</p>
+      <a class="brand" href="#top">تخرج<span class="grad">فين</span></a>
+      <div class="muted" style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+        <span style="font-size:0.78rem; letter-spacing:0.06em; text-transform:uppercase; opacity:0.8;">Created by</span>
+        <a href="https://www.instagram.com/moha_medwaleed7693?exln=eGc4OWdxM2EzMmpk" target="_blank"
+          rel="noopener noreferrer"
+          style="display:inline-flex; align-items:center; gap:7px; color:var(--primary); font-weight:700; text-decoration:none; padding:6px 14px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border); transition:transform 0.2s;">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span>mohamed allam</span>
+        </a>
+      </div>
       <nav class="foot-links">
-        <a href="#planner">المخطط</a><a href="#places">الأماكن</a><a href="#suggest">اقترح مكان</a><a href="admin.html" id="admin-link">الإدارة</a>
+        <a href="#planner">المخطط</a><a href="#places">الأماكن</a><a href="#suggest">اقترح مكان</a>
       </nav>
     </div>
   </footer>
+
+  <!-- ============ CHATBOT WIDGET (React 18 Powered) ============ -->
+  <div id="chat-widget-root"></div>
 
   <dialog id="place-dialog" class="sheet" aria-labelledby="pd-title"></dialog>
   <div id="toast" class="toast" role="status"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="app.js"></script>
+  <script type="module" src="app-firebase.js?v=43.0"></script>
+  <script type="module" src="react-bundle.js?v=16.0"></script>
 </body>
+
 </html>

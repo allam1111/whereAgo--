@@ -3,76 +3,343 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>لوحة الإدارة — تخرج فين</title>
-  <meta name="description" content="لوحة إدارة تخرج فين: مراجعة الاقتراحات والبلاغات.">
-  <meta name="robots" content="noindex">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+  <title>لوحة التحكم السحابية — تخرج فين</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Readex+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <style>
-    main.admin { max-width: 1000px; padding-top: 30px; }
-    .admin h1 { font-size: 2rem; margin-bottom: 6px; }
-    .login { max-width: 440px; margin: 60px auto; padding: 32px; display: grid; gap: 14px; text-align: center; }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 26px 0; }
-    .stats .stat b { font-size: 1.8rem; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
-    .tabs .seg { flex: 0 1 auto; }
-    .rows { display: grid; gap: 12px; }
-    .row { padding: 18px 20px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: start; animation: rise .4s var(--ease) both; }
-    .row h3 { font-size: 1.1rem; }
-    .row p { color: var(--muted); font-size: .92rem; white-space: pre-wrap; }
-    .row .btns { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn.ok { background: rgba(56, 217, 150, .15); border-color: rgba(56, 217, 150, .4); color: var(--ok); }
-    .btn.no { background: rgba(255, 93, 115, .12); border-color: rgba(255, 93, 115, .35); color: var(--bad); }
-    .row .fix { display: grid; grid-template-columns: 180px 1fr auto; gap: 8px; margin-top: 12px; align-items: center; }
-    .row .fix input { min-width: 0; }
-    @media (max-width: 700px) { .stats { grid-template-columns: 1fr 1fr; } .row { grid-template-columns: 1fr; } .row .fix { grid-template-columns: 1fr; } }
-  </style>
+  
+  <!-- SheetJS for Excel Reading/Writing -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="admin.css?v=1.0">
 </head>
 <body>
-  <div class="bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><div class="grain"></div></div>
+  <!-- Top SaaS Navigation -->
+  <header class="admin-navbar">
+    <div style="display:flex; align-items:center; gap:16px;">
+      <a class="admin-brand" href="index.html">
+        <img src="assets/logo.png" alt="لوجو" class="brand-logo" style="width:36px; height:36px;">
+        تخرج<span class="grad">فين</span>
+      </a>
+      <span class="admin-badge">لوحة الإدارة السحابية</span>
+    </div>
 
-  <header class="nav scrolled">
-    <a class="brand" href="index.html" id="brand-link"><span class="brand-mark">🧭</span> تخرج <span class="grad">فين</span></a>
-    <nav class="nav-links" style="opacity:1;pointer-events:auto;position:static;transform:none;background:none;border:0;box-shadow:none;flex-direction:row;padding:0">
-      <a href="index.html" id="nav-home">← الموقع</a>
-    </nav>
-    <button class="btn sm ghost" id="logout" hidden>خروج</button>
+    <div class="admin-nav-actions">
+      <!-- Admin user profile badge -->
+      <div class="user-pill" id="admin-user-info" style="display:none;">
+        <span class="status-dot"></span>
+        <span id="admin-user-email">mohamed@gmail.com</span>
+      </div>
+
+      <!-- Modern Theme Switch -->
+      <button class="theme-switch" id="theme-toggle" onclick="toggleTheme()" aria-label="تغيير المظهر" title="الوضع الليلي / الفاتح">
+        <span class="switch-track">
+          <span class="switch-icon sun" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </span>
+          <span class="switch-thumb"></span>
+          <span class="switch-icon moon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+        </span>
+      </button>
+
+      <a href="index.html" class="btn sm ghost" style="font-weight:600;">← عرض الموقع</a>
+      <button class="btn sm ghost" id="admin-logout-btn" style="display:none; color:var(--bad);">تسجيل الخروج</button>
+    </div>
   </header>
 
-  <main class="admin">
-    <section id="login" class="card glass login" style="margin-top:60px">
-      <div style="font-size:2.6rem">🔐</div>
-      <h1>لوحة الإدارة</h1>
-      <p class="muted">ادخل الـ <code>ADMIN_TOKEN</code> اللي متظبط في السيرفر.</p>
-      <form id="login-form" style="display:grid;gap:12px">
-        <input type="password" id="token" placeholder="Admin token" required autocomplete="current-password">
-        <button class="btn primary" type="submit" id="login-btn">دخول</button>
+  <main class="admin-container">
+    <!-- ============ LOGIN SCREEN ============ -->
+    <section id="admin-login-sec" class="login-container">
+      <div class="login-icon"></div>
+      <h2 style="font-size:1.6rem; font-weight:800; margin-bottom:8px;">تسجيل دخول المشرف</h2>
+      <p class="muted" style="margin-bottom:24px;">ادخل باستخدام حساب الأدمن المسجل في Firebase لإدارة المنصة.</p>
+      
+      <form id="admin-login-form" style="display:grid; gap:16px; text-align:right;">
+        <div class="field">
+          <label class="label">البريد الإلكتروني</label>
+          <input type="email" id="login-email" value="mohamed@gmail.com" placeholder="البريد الإلكتروني" required>
+        </div>
+        <div class="field">
+          <label class="label">كلمة المرور</label>
+          <input type="password" id="login-pass" placeholder="كلمة المرور" required>
+        </div>
+        <button type="submit" class="btn primary big" id="login-btn" style="margin-top:10px; width:100%;">
+          <span>دخول لوحة التحكم</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
       </form>
-      <div id="login-msg" class="msg err"></div>
+      <div id="login-err" style="color:var(--bad); font-weight:700; font-size:0.92rem; margin-top:16px;"></div>
     </section>
 
-    <section id="panel" hidden style="margin-top:20px">
-      <h1>لوحة <span class="grad">الإدارة</span></h1>
-      <p class="muted">راجع اقتراحات الأماكن وبلاغات المستخدمين.</p>
-
-      <div class="stats" id="stats"></div>
-
-      <div class="tabs">
-        <div class="segmented sm seg" id="tab" role="radiogroup">
-          <label><input type="radio" name="tab" value="suggestions" checked><span>💡 الاقتراحات</span></label>
-          <label><input type="radio" name="tab" value="reports"><span>🚩 البلاغات</span></label>
+    <!-- ============ DASHBOARD MAIN PANEL ============ -->
+    <section id="admin-panel" style="display:none;">
+      <!-- Welcome Hero Banner -->
+      <div class="admin-welcome">
+        <div class="admin-welcome-text">
+          <h1>مرحباً، لوحة تحكم<span class="grad">تخرج فين</span> </h1>
+          <p>إدارة كاملة للأماكن، رفع الصور السحابية عبر Cloudinary، واستيراد وتحديث الأماكن دفعة واحدة عبر ملفات Excel.</p>
         </div>
-        <div class="select-wrap" style="max-width:200px"><select id="status"></select></div>
-        <button class="btn sm ghost" id="refresh">↻ تحديث</button>
+        <div class="admin-welcome-actions">
+          <button class="btn primary" id="btn-add-place">إضافة مكان جديد</button>
+          <button class="btn ghost" id="btn-seed-data" title="نقل الـ 20 مكاناً والتصنيفات الأصلية مباشرة إلى Firebase">استيراد البيانات الأصلية</button>
+        </div>
       </div>
-      <div class="rows" id="rows"></div>
+
+      <!-- KPI Metrics Cards -->
+      <dl class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon"></div>
+          <div class="kpi-data">
+            <dt>إجمالي الأماكن</dt>
+            <dd id="stat-total-places">0</dd>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon"></div>
+          <div class="kpi-data">
+            <dt>التصنيفات المتاحة</dt>
+            <dd id="stat-total-cats">0</dd>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon"></div>
+          <div class="kpi-data">
+            <dt>التخزين السحابي</dt>
+            <dd id="stat-uploaded-imgs" style="font-size:1.4rem;">Cloudinary</dd>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon"></div>
+          <div class="kpi-data">
+            <dt>قاعدة البيانات</dt>
+            <dd style="font-size:1.4rem; color:var(--ok);">Firestore</dd>
+          </div>
+        </div>
+      </dl>
+
+      <!-- Excel Import / Export Zone -->
+      <div class="excel-zone" id="drop-zone">
+        <div class="excel-zone-icon"></div>
+        <h3 style="font-size:1.35rem; font-weight:800; margin-bottom:8px;">استيراد وتحديث الأماكن بملف Excel (.xlsx / .csv)</h3>
+        <p class="muted" style="max-width:650px; margin:0 auto 18px; line-height:1.6;">
+          اسحب وأفلت الملف هنا أو اختر ملف إكسيل يحتوي على الأعمدة التالية: 
+          <b>(اسم المكان، التصنيف، المنطقة، رقم التواصل، رابط خرائط جوجل، التكلفة، رابط الصورة، الوصف)</b>.
+        </p>
+        <input type="file" id="excel-file-input" accept=".xlsx, .xls, .xlsm, .xlsb, .csv, .tsv, .ods, .json" style="display:none;">
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn primary sm" type="button" onclick="document.getElementById('excel-file-input').click()">
+             اختيار ملف Excel
+          </button>
+          <button class="btn ghost sm" type="button" id="btn-download-template">
+             تحميل نموذج Excel فارغ
+          </button>
+          <button class="btn primary sm" type="button" id="btn-sync-lo" style="background:var(--secondary, #1F5F5B);">
+             مزامنة أماكن أداة lo إلى Firestore
+          </button>
+          <button class="btn ghost sm" type="button" id="btn-dedup-firestore" style="color:var(--bad); border-color:rgba(192,57,43,0.35);">
+             حذف الأماكن المكررة من قاعدة البيانات
+          </button>
+        </div>
+        <div id="excel-status" style="margin-top:16px; font-weight:700; font-size:1rem;"></div>
+      </div>
+
+      <!-- Visitor & Owner Suggestions -->
+      <div class="excel-zone" style="text-align:right; margin-bottom:28px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h3 style="margin:0 0 4px;">اقتراحات الزوار وأصحاب الأماكن (<span id="stat-total-suggestions">0</span>)</h3>
+            <p class="muted" style="margin:0; font-size:0.9rem;">أي اقتراح يتبعت من نموذج «اقترح مكان» في الموقع بيظهر هنا تلقائياً.</p>
+          </div>
+          <button class="btn ghost sm" id="suggestions-refresh-btn" type="button">↻ تحديث الاقتراحات</button>
+        </div>
+        <div class="table-responsive">
+          <table class="places-table">
+            <thead>
+              <tr>
+                <th>النوع</th>
+                <th>اسم المكان والملاحظات</th>
+                <th>التصنيف</th>
+                <th>المنطقة</th>
+                <th>التكلفة</th>
+                <th>التواصل والموقع</th>
+                <th style="text-align:center;">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="suggestions-table-body">
+              <tr>
+                <td colspan="7" style="text-align:center; padding:24px;" class="muted">جاري تحميل الاقتراحات...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Places Toolbar -->
+      <div class="table-toolbar">
+        <div class="search-input-wrap">
+          <input type="search" id="admin-search" placeholder="ابحث باسم المكان أو المنطقة...">
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div class="select-wrap" style="min-width:180px;">
+            <select id="admin-filter-cat">
+              <option value="">كل التصنيفات</option>
+            </select>
+          </div>
+          <button class="btn ghost sm" id="admin-refresh-btn" title="تحديث القائمة">↻ تحديث</button>
+        </div>
+      </div>
+
+      <!-- Modern Places Table -->
+      <div class="table-responsive">
+        <table class="places-table">
+          <thead>
+            <tr>
+              <th style="width:70px;">الصورة</th>
+              <th>اسم المكان</th>
+              <th>التصنيف</th>
+              <th>المنطقة</th>
+              <th>التكلفة للفرد</th>
+              <th>الموقع بالخريطة</th>
+              <th style="text-align:center;">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="places-table-body">
+            <tr>
+              <td colspan="7" style="text-align:center; padding:40px;" class="muted">
+                جاري الاتصال بـ Firebase Firestore وتحميل الأماكن... 
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </main>
 
+  <!-- ============ ADD / EDIT MODAL ============ -->
+  <div class="modal-backdrop" id="place-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title">إضافة مكان جديد</h3>
+        <button type="button" class="btn sm ghost" id="modal-close-btn" style="border-radius:50%; width:38px; height:38px; padding:0; font-size:1.1rem;">✕</button>
+      </div>
+
+      <form id="place-form">
+        <input type="hidden" id="p-id">
+        <div class="form-grid">
+          <div class="field full">
+            <label class="label">اسم المكان بالعربي *</label>
+            <input type="text" id="p-name-ar" placeholder="مثلاً: حديقة الأزهر" required>
+          </div>
+
+          <div class="field">
+            <label class="label">التصنيف *</label>
+            <div class="select-wrap">
+              <select id="p-cat" required>
+                <option value="cafe">كافيهات</option>
+                <option value="restaurant">مطاعم</option>
+                <option value="park">حدائق ومتنزهات</option>
+                <option value="entertainment">أنشطة وترفيه</option>
+                <option value="historical">معالم وتاريخ</option>
+                <option value="museum">متاحف</option>
+                <option value="cinema">سينما</option>
+                <option value="mall">مولات وتسوق</option>
+                <option value="nile">خروجات نيلية</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label">المنطقة / المحافظة *</label>
+            <input type="text" id="p-area" placeholder="مثلاً: وسط البلد، المعادي، التجمع" required>
+          </div>
+
+          <div class="field">
+            <label class="label">متوسط التكلفة للفرد (جنيه)</label>
+            <input type="number" id="p-cost" placeholder="مثلاً: 120" min="0">
+          </div>
+
+          <div class="field">
+            <label class="label">رقم الهاتف للتواصل</label>
+            <input type="text" id="p-phone" placeholder="مثلاً: 01012345678">
+          </div>
+
+          <div class="field full">
+            <label class="label">رابط خرائط جوجل أو الإحداثيات (Lat, Lng) *</label>
+            <input type="text" id="p-map-link" placeholder="الصق رابط Google Maps أو الإحداثيات 30.044, 31.235" required>
+            <small class="hint">يتم استخراج خطوط الطول والعرض تلقائياً وبدقة.</small>
+          </div>
+
+          <div class="field full">
+            <label class="label">صورة المكان (رفع مباشر إلى Cloudinary)</label>
+            <input type="file" id="p-img-file" accept="image/*">
+            <input type="url" id="p-img-url" placeholder="أو الصق رابط الصورة المباشر هنا" style="margin-top:6px;">
+            <div class="img-preview-box" id="p-img-preview">
+              <span class="muted">معاينة الصورة</span>
+            </div>
+          </div>
+
+          <div class="field full">
+            <label class="label">وصف المكان وتفاصيله</label>
+            <textarea id="p-desc" rows="3" placeholder="نبذة عن المكان ومميزاته ومواعيد عمله..."></textarea>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:24px; padding-top:16px; border-top:1px solid var(--border);">
+          <button type="button" class="btn ghost" id="modal-cancel-btn">إلغاء</button>
+          <button type="submit" class="btn primary" id="save-place-btn">
+            <span>حفظ المكان في Firebase</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status"></div>
-  <script src="admin.js"></script>
+
+  <script>
+    function updateThemeBtn() {
+      const btn = document.getElementById("theme-toggle");
+      if (btn) {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        btn.classList.toggle("is-dark", isDark);
+      }
+    }
+    function toggleTheme() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const next = isDark ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("ekhrog:theme", next);
+      updateThemeBtn();
+    }
+    (function() {
+      const t = localStorage.getItem("ekhrog:theme") || "light";
+      document.documentElement.setAttribute("data-theme", t);
+      document.addEventListener("DOMContentLoaded", updateThemeBtn);
+    })();
+  </script>
+
+  <!-- Admin Modular JS with Firebase & Cloudinary -->
+  <script type="module" src="admin-firebase.js?v=10.0"></script>
 </body>
 </html>

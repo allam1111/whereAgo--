@@ -1,10 +1,17 @@
+# Dependencies & Virtual Envs
+.venv/
+venv/
+env/
 __pycache__/
 *.pyc
-*.db
-.env
-.venv/
 
-.venv/
-__pycache__/
-*.db
-.env
+# OS & Temp
+.DS_Store
+Thumbs.db
+*.bak
+*.log
+
+# Large binaries & local tool caches
+firebase.exe
+node_modules/
+.firebase/

@@ -1,1 +1,0 @@
-"""Ekhrog (تخرج فين) backend."""

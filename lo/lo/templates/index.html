@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مستكشف ومستخرج أماكن مصر | Google Maps Places Scraper</title>
+  
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Leaflet Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    #map {
+      height: 480px;
+      border-radius: 0.75rem;
+      z-index: 10;
+    }
+    .custom-leaflet-popup .leaflet-popup-content-wrapper {
+      border-radius: 0.75rem;
+      padding: 0.5rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      direction: rtl;
+      font-family: 'Cairo', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navbar (White Mode) -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3 space-x-reverse">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+          <i class="fa-solid fa-map-location-dot text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-800 leading-tight">مستخرج أماكن مصر من Google Maps</h1>
+          <p class="text-xs text-slate-500">لوحة التحكم الإدارية لجمع بيانات الأماكن والمحلات وتصديرها لإكسيل</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3 space-x-reverse">
+        <button type="button" id="open-folder-nav-btn" class="text-xs font-bold text-slate-700 hover:text-blue-600 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition flex items-center gap-1.5 border border-slate-200">
+          <i class="fa-solid fa-folder-open text-amber-500 text-sm"></i>
+          فتح مجلد الإكسيل بالكمبيوتر
+        </button>
+        <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 ml-1.5 animate-pulse"></span>
+          جاهز للعمل
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Right Column: Control Panel (Filters & Options) -->
+      <div class="lg:col-span-4 space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+            <i class="fa-solid fa-sliders text-blue-600"></i>
+            إعدادات البحث والاستخراج
+          </h2>
+
+          <form id="scrape-form" class="space-y-4">
+            <!-- Governorate Select -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                <i class="fa-solid fa-city text-slate-400 ml-1"></i> المحافظة
+              </label>
+              <select id="gov-select" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition font-medium">
+                <option value="">جاري تحميل المحافظات...</option>
+              </select>
+            </div>
+
+            <!-- City / Area Select -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                <i class="fa-solid fa-location-dot text-slate-400 ml-1"></i> المدينة أو الحي
+              </label>
+              <select id="city-select" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition font-medium">
+                <option value="">اختر المحافظة أولاً</option>
+              </select>
+              
+              <!-- Custom City Input option -->
+              <div class="mt-2">
+                <input type="text" id="custom-city" placeholder="أو اكتب اسم منطقة/حي مخصص هنا..." class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition">
+              </div>
+
+              <!-- Comprehensive Scan Export Mode & Area Picker (shown when البحث الشامل is selected) -->
+              <div id="export-mode-wrap" class="hidden mt-2.5 p-3 bg-blue-50 border border-blue-200 rounded-xl space-y-2.5">
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-bold text-blue-800">اختر المناطق في البحث الشامل:</span>
+                    <button type="button" id="toggle-all-comp-cities" class="text-[11px] text-blue-700 hover:text-blue-900 font-bold underline">إلغاء تحديد الكل</button>
+                  </div>
+                  <div id="comp-cities-list" class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto p-1.5 bg-white/80 rounded-lg border border-blue-100">
+                    <!-- Injected via JS -->
+                  </div>
+                </div>
+                <div class="pt-2 border-t border-blue-200/70 space-y-1.5">
+                  <span class="block text-xs font-bold text-blue-800">طريقة حفظ البحث الشامل:</span>
+                  <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                    <input type="radio" name="export-mode" value="single" checked class="text-blue-600">
+                    <span>ملف واحد شامل لكل المناطق المختارة</span>
+                  </label>
+                  <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                    <input type="radio" name="export-mode" value="split" class="text-blue-600">
+                    <span>ملف منفصل لكل منطقة / حي (مجزّأة)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Categories Checklist -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-xs font-bold text-slate-700">
+                  <i class="fa-solid fa-layer-group text-slate-400 ml-1"></i> الفئات المراد استخراجها
+                </label>
+                <button type="button" id="select-all-cats" class="text-xs text-blue-600 hover:text-blue-700 font-semibold">تحديد الكل</button>
+              </div>
+
+              <div id="categories-container" class="space-y-1.5 max-h-52 overflow-y-auto p-1 bg-slate-50 rounded-xl border border-slate-200">
+                <!-- Injected via JS -->
+              </div>
+
+              <!-- Custom Category Input -->
+              <div class="mt-2 flex gap-1.5">
+                <input type="text" id="custom-category-input" placeholder="إضافة فئة إضافية (مثلاً: جيم)" class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <button type="button" id="add-custom-cat-btn" class="px-3 py-1.5 text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-bold transition">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quantity / Unlimited Option -->
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <i class="fa-solid fa-calculator text-blue-600"></i>
+                  كمية الأماكن المطلوبة
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <input type="checkbox" id="unlimited-toggle" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 cursor-pointer" checked>
+                  <label for="unlimited-toggle" class="text-xs font-bold text-blue-700 cursor-pointer select-none">
+                    شامل (كل الأماكن بالكامل) 🚀
+                  </label>
+                </div>
+              </div>
+
+              <div id="limited-options-box" class="hidden space-y-1.5 pt-1 border-t border-slate-200">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-600 font-medium">الحد الأقصى لكل فئة:</span>
+                  <div class="flex items-center gap-1">
+                    <input type="number" id="limit-number-input" min="5" max="50000" value="100" class="w-20 text-center font-bold text-blue-700 bg-white border border-slate-200 rounded-lg py-1 px-1 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <span class="text-slate-500">مكان</span>
+                  </div>
+                </div>
+                <input type="range" id="limit-slider" min="10" max="1000" step="10" value="100" class="w-full accent-blue-600 cursor-pointer">
+              </div>
+
+              <p id="quantity-hint" class="text-[11px] text-blue-700 bg-blue-50/70 p-2 rounded-lg border border-blue-100 leading-relaxed font-semibold">
+                <i class="fa-solid fa-circle-info ml-1"></i>
+                وضع <strong>"شامل"</strong> مفعل: سيقوم النظام بمسح وتمرير خرائط جوجل بالكامل دون توقف حتى استخراج جميع الأماكن المسجلة في المنطقة.
+              </p>
+
+              <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <input type="checkbox" id="deep-search-toggle" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500 cursor-pointer" checked>
+                  <label for="deep-search-toggle" class="text-xs font-bold text-slate-700 cursor-pointer select-none">
+                    بحث مكثف في كل المدينة (شمال/جنوب/شرق/غرب/وسط) 🔍
+                  </label>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <input type="checkbox" id="famous-only-toggle" class="w-4 h-4 text-amber-500 rounded focus:ring-amber-500 cursor-pointer">
+                    <label for="famous-only-toggle" class="text-xs font-bold text-slate-700 cursor-pointer select-none">
+                      أشهر الأماكن فقط ⭐
+                    </label>
+                  </div>
+                  <select id="min-reviews-select" class="hidden text-xs bg-white border border-amber-300 rounded-lg px-2 py-1 font-bold text-amber-800 focus:outline-none">
+                    <option value="100">100+ تقييم</option>
+                    <option value="300">300+ تقييم</option>
+                    <option value="500" selected>500+ تقييم</option>
+                    <option value="700">700+ تقييم</option>
+                    <option value="1000">1000+ تقييم</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="pt-2 space-y-2">
+              <button type="submit" id="start-btn" class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white rounded-xl font-bold shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-play"></i>
+                بدء استخراج البيانات من Maps
+              </button>
+              
+              <button type="button" id="stop-btn" class="hidden w-full py-2.5 px-4 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl font-bold flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-circle-stop"></i>
+                إيقاف مؤقت للعملية
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Quick Stats Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">ملخص العملية الحالية</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-blue-50/60 border border-blue-100 rounded-xl p-3 text-center">
+              <span class="text-2xl font-black text-blue-700 block" id="stat-total">0</span>
+              <span class="text-xs text-blue-600 font-medium">أماكن تم استخراجها</span>
+            </div>
+            <div class="bg-emerald-50/60 border border-emerald-100 rounded-xl p-3 text-center">
+              <span class="text-2xl font-black text-emerald-700 block" id="stat-phones">0</span>
+              <span class="text-xs text-emerald-600 font-medium">يتوفر لها هاتف</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left Column: Live Progress, Map & Data Tables -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- Progress Tracker Banner -->
+        <div id="progress-card" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span id="spinner" class="hidden text-blue-600"><i class="fa-solid fa-spinner fa-spin text-lg"></i></span>
+              <h3 id="progress-status-title" class="text-sm font-bold text-slate-800">حالة المستخرج</h3>
+            </div>
+            <span id="progress-percent-badge" class="text-xs font-bold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-full border border-slate-200">0%</span>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+            <div id="progress-bar-fill" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300 w-0"></div>
+          </div>
+
+          <p id="progress-message" class="text-xs text-slate-600 leading-relaxed font-medium">
+            اختر المحافظة والمدينة والفئات واضغط على "بدء استخراج البيانات".
+          </p>
+
+          <!-- Download Excel Success Box -->
+          <div id="excel-download-box" class="hidden pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2 text-emerald-700">
+              <i class="fa-solid fa-circle-check text-xl"></i>
+              <span class="text-xs font-bold" id="excel-success-msg">تم إنشاء ملف الإكسيل بنجاح!</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="open-current-excel-btn" class="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                فتح في Excel
+              </button>
+              <a id="excel-download-btn" href="#" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-600/20 flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-file-excel"></i>
+                تحميل Excel
+              </a>
+              <a id="json-download-btn" href="#" class="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow-md shadow-slate-800/20 flex items-center gap-1.5 transition" title="تحميل ملف JSON لربطه بالموقع الإلكتروني مباشرة">
+                <i class="fa-solid fa-code"></i>
+                تصدير JSON للموقع
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs: Map / Table View -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="border-b border-slate-200 bg-slate-50/50 px-4 flex items-center justify-between">
+            <div class="flex space-x-1 space-x-reverse">
+              <button type="button" id="tab-btn-map" class="py-3 px-4 text-xs font-bold text-blue-600 border-b-2 border-blue-600 flex items-center gap-2">
+                <i class="fa-solid fa-map"></i>
+                الخريطة التفاعلية
+              </button>
+              <button type="button" id="tab-btn-table" class="py-3 px-4 text-xs font-bold text-slate-500 hover:text-slate-800 border-b-2 border-transparent flex items-center gap-2">
+                <i class="fa-solid fa-table-list"></i>
+                جدول البيانات والمعاينة
+              </button>
+            </div>
+            <span class="text-xs text-slate-400 font-medium" id="places-count-label">0 مكان على الخريطة</span>
+          </div>
+
+          <!-- Map Tab Content -->
+          <div id="tab-content-map" class="p-4">
+            <div id="map"></div>
+          </div>
+
+          <!-- Table Tab Content -->
+          <div id="tab-content-table" class="hidden p-4">
+            <div class="overflow-x-auto max-h-[460px] overflow-y-auto">
+              <table class="w-full text-right text-xs">
+                <thead class="bg-slate-50 text-slate-600 font-bold sticky top-0 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2.5 px-3">اسم المكان</th>
+                    <th class="py-2.5 px-3">الفئة</th>
+                    <th class="py-2.5 px-3">التقييم</th>
+                    <th class="py-2.5 px-3">الهاتف</th>
+                    <th class="py-2.5 px-3">العنوان</th>
+                    <th class="py-2.5 px-3 text-center">الرابط</th>
+                  </tr>
+                </thead>
+                <tbody id="places-table-body" class="divide-y divide-slate-100">
+                  <tr>
+                    <td colspan="6" class="text-center py-8 text-slate-400 font-medium">لم يتم استخراج أماكن بعد</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- API Integration Box for Website Developers -->
+        <div class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-5 text-white shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-sm">
+                <i class="fa-solid fa-code"></i>
+              </span>
+              <div>
+                <h4 class="text-sm font-bold text-white">ربط الأداة مباشرة بموقع الويب (REST API)</h4>
+                <p class="text-[11px] text-slate-400">يمكن لموقعك الإلكتروني سحب البيانات المستخرجة برمجياً دون الحاجة لتنزيل ملفات</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 bg-blue-500/20 text-blue-300 rounded border border-blue-500/30">API جاهز</span>
+          </div>
+
+          <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-700/50 flex items-center justify-between gap-3 text-xs font-mono">
+            <span class="text-emerald-400 font-bold select-all">GET http://localhost:8585/api/places/latest</span>
+            <button type="button" onclick="navigator.clipboard.writeText('http://localhost:8585/api/places/latest'); alert('تم نسخ رابط الـ API بنجاح!');" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-sans font-semibold rounded-lg border border-slate-600 transition flex items-center gap-1 flex-shrink-0">
+              <i class="fa-solid fa-copy"></i>
+              نسخ الرابط
+            </button>
+          </div>
+        </div>
+
+        <!-- Previous Excel Exports Section -->
+        <div id="exports-section" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-folder-closed text-emerald-600"></i>
+              أرشيف ملفات الإكسيل الناتجة
+            </h3>
+            <button type="button" id="open-folder-btn" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-folder-open text-amber-500"></i>
+              فتح مجلد الملفات في ويندوز
+            </button>
+          </div>
+          <div id="exports-list" class="divide-y divide-slate-100 max-h-56 overflow-y-auto text-xs">
+            <p class="text-slate-400 py-3 text-center">جاري فحص الملفات...</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400 font-medium">
+      أداة ذكية متخصصة لجمع وتصنيف أماكن جمهورية مصر العربية من خرائط جوجل وتصديرها بصيغة Excel
+    </div>
+  </footer>
+
+  <!-- Application Logic JS -->
+  <script>
+    let egyptData = { governorates: [], default_categories: [] };
+    let pollInterval = null;
+    let map = null;
+    let markersLayer = null;
+    let placesCache = [];
+
+    // Init Leaflet Map
+    function initMap() {
+      // Cairo center
+      map = L.map('map').setView([30.0444, 31.2357], 11);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+
+      markersLayer = L.layerGroup().addTo(map);
+    }
+
+    // Load locations data from backend
+    async function loadLocations() {
+      try {
+        const res = await fetch('/api/locations');
+        egyptData = await res.json();
+        
+        // Populate Governorates
+        const govSelect = document.getElementById('gov-select');
+        govSelect.innerHTML = '<option value="">-- اختر المحافظة --</option>';
+        egyptData.governorates.forEach(g => {
+          const opt = document.createElement('option');
+          opt.value = g.name_ar;
+          opt.textContent = `${g.name_ar} (${g.name_en})`;
+          govSelect.appendChild(opt);
+        });
+
+        // Set Default Governorate (Cairo)
+        govSelect.value = "القاهرة";
+        updateCities();
+
+        // Populate Categories
+        const catsContainer = document.getElementById('categories-container');
+        catsContainer.innerHTML = '';
+
+        // Select All toggle ("كل التصنيفات")
+        const allDiv = document.createElement('div');
+        allDiv.className = "flex items-center gap-2 p-1.5 bg-blue-50/70 hover:bg-blue-50 rounded-lg border-b border-slate-200 mb-1 transition";
+        allDiv.innerHTML = `
+          <input type="checkbox" id="cat_select_all" class="rounded text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer">
+          <label for="cat_select_all" class="text-xs text-blue-800 font-bold cursor-pointer flex-1">كل التصنيفات</label>
+        `;
+        catsContainer.appendChild(allDiv);
+
+        egyptData.default_categories.forEach((cat, idx) => {
+          const checked = idx === 0 ? 'checked' : '';
+          const icon = cat.icon ? `${cat.icon} ` : '';
+          const div = document.createElement('div');
+          div.className = "flex items-center gap-2 p-1.5 hover:bg-white rounded-lg transition";
+          div.innerHTML = `
+            <input type="checkbox" id="cat_${cat.id}" value="${cat.name_ar}" class="cat-checkbox rounded text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer" ${checked}>
+            <label for="cat_${cat.id}" class="text-xs text-slate-700 font-medium cursor-pointer flex-1">${icon}${cat.name_ar}</label>
+          `;
+          catsContainer.appendChild(div);
+        });
+
+        const selectAllCb = document.getElementById('cat_select_all');
+        selectAllCb.addEventListener('change', () => {
+          document.querySelectorAll('.cat-checkbox').forEach(cb => {
+            cb.checked = selectAllCb.checked;
+          });
+        });
+
+      } catch (err) {
+        console.error("Failed to load locations:", err);
+      }
+    }
+
+    // Update cities dropdown based on chosen governorate
+    function updateCities() {
+      const govName = document.getElementById('gov-select').value;
+      const citySelect = document.getElementById('city-select');
+      citySelect.innerHTML = '<option value="">-- اختر المدينة أو الحي --</option>';
+
+      const gov = egyptData.governorates.find(g => g.name_ar === govName);
+      if (gov && gov.cities) {
+        // Option to scrape all districts of this governorate (Comprehensive Search)
+        const allOpt = document.createElement('option');
+        allOpt.value = `كل أنحاء ${gov.name_ar}`;
+        allOpt.textContent = `🌟 بحث شامل — كل مناطق ${gov.name_ar} (كل الأحياء)`;
+        citySelect.appendChild(allOpt);
+
+        gov.cities.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          citySelect.appendChild(opt);
+        });
+        if (gov.cities.length > 1) {
+          citySelect.selectedIndex = 2; // pick first specific city by default
+        }
+        renderCompCitiesList(gov);
+      }
+      toggleExportModeWrap();
+    }
+
+    function renderCompCitiesList(gov) {
+      const listEl = document.getElementById('comp-cities-list');
+      const toggleBtn = document.getElementById('toggle-all-comp-cities');
+      if (!listEl) return;
+      const cities = (gov && gov.cities) ? gov.cities : [];
+      listEl.innerHTML = cities.map((c, idx) => `
+        <label class="flex items-center gap-1.5 text-xs text-slate-700 p-1 rounded hover:bg-blue-50 cursor-pointer truncate">
+          <input type="checkbox" class="comp-city-checkbox rounded text-blue-600 focus:ring-blue-500 w-3.5 h-3.5 shrink-0" value="${c}" checked>
+          <span class="truncate">${c}</span>
+        </label>
+      `).join('');
+      if (toggleBtn) toggleBtn.textContent = 'إلغاء تحديد الكل';
+    }
+
+    function toggleExportModeWrap() {
+      const cityVal = document.getElementById('city-select').value;
+      const customVal = document.getElementById('custom-city').value.trim();
+      const wrap = document.getElementById('export-mode-wrap');
+      if (wrap) {
+        if (!customVal && cityVal.startsWith('كل أنحاء')) {
+          wrap.classList.remove('hidden');
+        } else {
+          wrap.classList.add('hidden');
+        }
+      }
+    }
+    document.getElementById('city-select').addEventListener('change', toggleExportModeWrap);
+    document.getElementById('custom-city').addEventListener('input', toggleExportModeWrap);
+    document.getElementById('toggle-all-comp-cities')?.addEventListener('click', () => {
+      const cbs = document.querySelectorAll('.comp-city-checkbox');
+      const anyUnchecked = Array.from(cbs).some(cb => !cb.checked);
+      cbs.forEach(cb => cb.checked = anyUnchecked);
+      document.getElementById('toggle-all-comp-cities').textContent = anyUnchecked ? 'إلغاء تحديد الكل' : 'تحديد الكل';
+    });
+    document.getElementById('famous-only-toggle')?.addEventListener('change', (e) => {
+      const sel = document.getElementById('min-reviews-select');
+      if (sel) sel.classList.toggle('hidden', !e.target.checked);
+    });
+
+    // Handle Category Select All
+    document.getElementById('select-all-cats').addEventListener('click', () => {
+      const checkboxes = document.querySelectorAll('.cat-checkbox');
+      const anyUnchecked = Array.from(checkboxes).some(cb => !cb.checked);
+      checkboxes.forEach(cb => cb.checked = anyUnchecked);
+      document.getElementById('select-all-cats').textContent = anyUnchecked ? 'إلغاء التحديد' : 'تحديد الكل';
+    });
+
+    // Add Custom Category
+    document.getElementById('add-custom-cat-btn').addEventListener('click', () => {
+      const input = document.getElementById('custom-category-input');
+      const val = input.value.trim();
+      if (!val) return;
+
+      const catsContainer = document.getElementById('categories-container');
+      const catId = 'custom_' + Date.now();
+      const div = document.createElement('div');
+      div.className = "flex items-center gap-2 p-1.5 bg-blue-50/50 rounded-lg transition border border-blue-100";
+      div.innerHTML = `
+        <input type="checkbox" id="${catId}" value="${val}" class="cat-checkbox rounded text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer" checked>
+        <label for="${catId}" class="text-xs text-blue-800 font-bold cursor-pointer flex-1">${val} (مخصص)</label>
+      `;
+      catsContainer.prepend(div);
+      input.value = '';
+    });
+
+    // Quantity / Unlimited Logic
+    const unlimitedToggle = document.getElementById('unlimited-toggle');
+    const limitedOptionsBox = document.getElementById('limited-options-box');
+    const limitNumberInput = document.getElementById('limit-number-input');
+    const limitSlider = document.getElementById('limit-slider');
+    const quantityHint = document.getElementById('quantity-hint');
+
+    unlimitedToggle.addEventListener('change', () => {
+      if (unlimitedToggle.checked) {
+        limitedOptionsBox.classList.add('hidden');
+        quantityHint.innerHTML = `<i class="fa-solid fa-circle-info ml-1"></i> وضع <strong>"شامل"</strong> مفعل: سيقوم النظام بمسح وتمرير خرائط جوجل بالكامل دون توقف حتى استخراج جميع الأماكن المسجلة في المنطقة.`;
+        quantityHint.className = "text-[11px] text-blue-700 bg-blue-50/70 p-2 rounded-lg border border-blue-100 leading-relaxed font-semibold";
+      } else {
+        limitedOptionsBox.classList.remove('hidden');
+        quantityHint.innerHTML = `<i class="fa-solid fa-circle-info ml-1"></i> سيتم استخراج حتى <strong>${limitNumberInput.value} مكان</strong> كحد أقصى لكل فئة.`;
+        quantityHint.className = "text-[11px] text-slate-600 bg-slate-100 p-2 rounded-lg border border-slate-200 leading-relaxed font-medium";
+      }
+    });
+
+    limitSlider.addEventListener('input', (e) => {
+      limitNumberInput.value = e.target.value;
+      if (!unlimitedToggle.checked) {
+        quantityHint.innerHTML = `<i class="fa-solid fa-circle-info ml-1"></i> سيتم استخراج حتى <strong>${e.target.value} مكان</strong> كحد أقصى لكل فئة.`;
+      }
+    });
+
+    limitNumberInput.addEventListener('input', (e) => {
+      limitSlider.value = e.target.value;
+      if (!unlimitedToggle.checked) {
+        quantityHint.innerHTML = `<i class="fa-solid fa-circle-info ml-1"></i> سيتم استخراج حتى <strong>${e.target.value} مكان</strong> كحد أقصى لكل فئة.`;
+      }
+    });
+
+    // Governorate Change Listener
+    document.getElementById('gov-select').addEventListener('change', updateCities);
+
+    // Tab Switching
+    document.getElementById('tab-btn-map').addEventListener('click', () => {
+      document.getElementById('tab-content-map').classList.remove('hidden');
+      document.getElementById('tab-content-table').classList.add('hidden');
+      document.getElementById('tab-btn-map').className = "py-3 px-4 text-xs font-bold text-blue-600 border-b-2 border-blue-600 flex items-center gap-2";
+      document.getElementById('tab-btn-table').className = "py-3 px-4 text-xs font-bold text-slate-500 hover:text-slate-800 border-b-2 border-transparent flex items-center gap-2";
+      setTimeout(() => map.invalidateSize(), 200);
+    });
+
+    document.getElementById('tab-btn-table').addEventListener('click', () => {
+      document.getElementById('tab-content-table').classList.remove('hidden');
+      document.getElementById('tab-content-map').classList.add('hidden');
+      document.getElementById('tab-btn-table').className = "py-3 px-4 text-xs font-bold text-blue-600 border-b-2 border-blue-600 flex items-center gap-2";
+      document.getElementById('tab-btn-map').className = "py-3 px-4 text-xs font-bold text-slate-500 hover:text-slate-800 border-b-2 border-transparent flex items-center gap-2";
+    });
+
+    // Start Scraping
+    document.getElementById('scrape-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const gov = document.getElementById('gov-select').value;
+      const customCity = document.getElementById('custom-city').value.trim();
+      const city = customCity || document.getElementById('city-select').value;
+      
+      if (!gov || !city) {
+        alert("يرجى اختيار المحافظة والمدينة أولاً");
+        return;
+      }
+
+      const checkedCats = Array.from(document.querySelectorAll('.cat-checkbox:checked')).map(cb => cb.value);
+      if (checkedCats.length === 0) {
+        alert("يرجى اختيار فئة واحدة على الأقل (مثل: كافيهات، مطاعم)");
+        return;
+      }
+
+      // Determine max places per category (0 means unlimited)
+      const maxPerCat = unlimitedToggle.checked ? 0 : (parseInt(limitNumberInput.value) || 100);
+      const deepSearch = document.getElementById('deep-search-toggle').checked;
+      const exportModeEl = document.querySelector('input[name="export-mode"]:checked');
+      const exportMode = exportModeEl ? exportModeEl.value : 'single';
+      const famousOnly = document.getElementById('famous-only-toggle')?.checked;
+      const minReviews = famousOnly ? (parseInt(document.getElementById('min-reviews-select')?.value) || 500) : 0;
+
+      let selectedCities = null;
+      if (!customCity && city.startsWith('كل أنحاء')) {
+        selectedCities = Array.from(document.querySelectorAll('.comp-city-checkbox:checked')).map(cb => cb.value);
+        if (selectedCities.length === 0) {
+          alert("يرجى اختيار منطقة واحدة على الأقل في البحث الشامل");
+          return;
+        }
+      }
+
+      try {
+        const res = await fetch('/api/scrape/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            governorate: gov,
+            city: city,
+            categories: checkedCats,
+            max_per_category: maxPerCat,
+            deep_search: deepSearch,
+            export_mode: exportMode,
+            selected_cities: selectedCities,
+            min_reviews: minReviews
+          })
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          alert(err.detail || "حدث خطأ أثناء البدء");
+          return;
+        }
+
+        // Toggle UI
+        document.getElementById('start-btn').classList.add('hidden');
+        document.getElementById('stop-btn').classList.remove('hidden');
+        document.getElementById('spinner').classList.remove('hidden');
+        document.getElementById('excel-download-box').classList.add('hidden');
+        
+        // Clear previous places on map
+        markersLayer.clearLayers();
+        placesCache = [];
+        renderTable([]);
+
+        startPolling();
+
+      } catch (err) {
+        alert("فشل الاتصال بالخادم: " + err);
+      }
+    });
+
+    // Stop Scraping
+    document.getElementById('stop-btn').addEventListener('click', async () => {
+      await fetch('/api/scrape/stop', { method: 'POST' });
+    });
+
+    // Polling Function
+    function startPolling() {
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(checkStatus, 2000);
+      checkStatus();
+    }
+
+    async function checkStatus() {
+      try {
+        const res = await fetch('/api/scrape/status');
+        const data = await res.json();
+
+        // Update progress UI
+        document.getElementById('progress-bar-fill').style.width = `${data.progress_percent}%`;
+        document.getElementById('progress-percent-badge').textContent = `${data.progress_percent}%`;
+        document.getElementById('progress-message').textContent = data.message || '';
+        document.getElementById('stat-total').textContent = data.total_extracted || 0;
+
+        // Render places to map & table
+        if (data.places && data.places.length > 0) {
+          updateMapAndTable(data.places);
+        }
+
+        // Check if finished
+        if (!data.is_running) {
+          clearInterval(pollInterval);
+          document.getElementById('start-btn').classList.remove('hidden');
+          document.getElementById('stop-btn').classList.add('hidden');
+          document.getElementById('spinner').classList.add('hidden');
+
+          if (data.last_exported_filename) {
+            latestExcelFilename = data.last_exported_filename;
+            document.getElementById('excel-download-box').classList.remove('hidden');
+            const dBtn = document.getElementById('excel-download-btn');
+            dBtn.href = `/api/exports/download/${data.last_exported_filename}`;
+            const jBtn = document.getElementById('json-download-btn');
+            if (jBtn) {
+              jBtn.href = `/api/exports/download-json/${data.last_exported_filename}`;
+            }
+            loadExportsList();
+          }
+        }
+
+      } catch (err) {
+        console.error("Polling error:", err);
+      }
+    }
+
+    function updateMapAndTable(places) {
+      placesCache = places;
+      renderTable(places);
+
+      let phoneCount = 0;
+      markersLayer.clearLayers();
+      const bounds = [];
+
+      places.forEach(p => {
+        if (p.phone) phoneCount++;
+        
+        const lat = parseFloat(p.lat);
+        const lng = parseFloat(p.lng);
+
+        if (!isNaN(lat) && !isNaN(lng)) {
+          const marker = L.circleMarker([lat, lng], {
+            radius: 8,
+            fillColor: "#2563eb",
+            color: "#ffffff",
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.9
+          });
+
+          const popupContent = `
+            <div class="space-y-1">
+              <strong class="text-sm font-bold text-slate-800">${p.name}</strong>
+              <div class="text-xs text-blue-600 font-semibold">${p.category || p.query_category || ''}</div>
+              ${p.rating ? `<div class="text-xs text-amber-500 font-bold"><i class="fa-solid fa-star"></i> ${p.rating}</div>` : ''}
+              ${p.phone ? `<div class="text-xs text-slate-600"><i class="fa-solid fa-phone"></i> ${p.phone}</div>` : ''}
+              ${p.address ? `<div class="text-xs text-slate-500">${p.address}</div>` : ''}
+              <div class="pt-1.5 flex gap-2">
+                ${p.maps_url ? `<a href="${p.maps_url}" target="_blank" class="text-xs text-blue-600 underline font-bold">خرائط Google</a>` : ''}
+                ${p.website ? `<a href="${p.website}" target="_blank" class="text-xs text-emerald-600 underline font-bold">الموقع</a>` : ''}
+              </div>
+            </div>
+          `;
+
+          marker.bindPopup(popupContent, { className: 'custom-leaflet-popup' });
+          markersLayer.addLayer(marker);
+          bounds.push([lat, lng]);
+        }
+      });
+
+      document.getElementById('stat-phones').textContent = phoneCount;
+      document.getElementById('places-count-label').textContent = `${places.length} مكان مستخرج`;
+
+      if (bounds.length > 0 && map) {
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+      }
+    }
+
+    function renderTable(places) {
+      const tbody = document.getElementById('places-table-body');
+      if (!places || places.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400 font-medium">لم يتم استخراج أماكن بعد</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = places.map(p => `
+        <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+          <td class="py-2.5 px-3 font-bold text-slate-800">${p.name || '-'}</td>
+          <td class="py-2.5 px-3 text-slate-600"><span class="px-2 py-0.5 bg-slate-100 rounded text-[11px] font-semibold">${p.category || p.query_category || '-'}</span></td>
+          <td class="py-2.5 px-3 font-bold text-amber-500">${p.rating ? `<i class="fa-solid fa-star text-[10px]"></i> ${p.rating}` : '-'}</td>
+          <td class="py-2.5 px-3 text-slate-600 font-medium">${p.phone || '-'}</td>
+          <td class="py-2.5 px-3 text-slate-500 max-w-[200px] truncate" title="${p.address || ''}">${p.address || '-'}</td>
+          <td class="py-2.5 px-3 text-center">
+            ${p.maps_url ? `<a href="${p.maps_url}" target="_blank" class="text-blue-600 hover:text-blue-800 font-bold" title="فتح خرائط Google"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : '-'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Load Exports List
+    async function loadExportsList() {
+      try {
+        const res = await fetch('/api/exports');
+        const files = await res.json();
+        const listDiv = document.getElementById('exports-list');
+        
+        if (!files || files.length === 0) {
+          listDiv.innerHTML = `<p class="text-slate-400 py-3 text-center">لا توجد ملفات سابقة بعد.</p>`;
+          return;
+        }
+
+        listDiv.innerHTML = files.map(f => `
+          <div class="py-2.5 flex items-center justify-between hover:bg-slate-50 px-3 rounded-xl border border-slate-100 transition gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <i class="fa-solid fa-file-excel text-emerald-600 text-base flex-shrink-0"></i>
+              <div class="truncate">
+                <span class="font-bold text-slate-700 block truncate" title="${f.filename}">${f.filename}</span>
+                <span class="text-[10px] text-slate-400 font-medium">${f.size_kb} كيلوبايت</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <button type="button" onclick="openFileInExcel('${f.filename}')" class="px-2.5 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold rounded-lg border border-blue-200 transition text-[11px] flex items-center gap-1" title="فتح الملف في برنامج Excel">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                Excel
+              </button>
+              <a href="/api/exports/download/${f.filename}" class="px-2.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-lg border border-emerald-200 transition text-[11px] flex items-center gap-1" title="تحميل ملف إكسيل">
+                <i class="fa-solid fa-download"></i>
+                xlsx
+              </a>
+              <a href="/api/exports/download-json/${f.filename}" class="px-2 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold rounded-lg border border-slate-200 transition text-[11px] flex items-center gap-1" title="تحميل ملف JSON لموقعك">
+                <i class="fa-solid fa-code"></i>
+                JSON
+              </a>
+            </div>
+          </div>
+        `).join('');
+
+      } catch (err) {
+        console.error("Failed to load exports:", err);
+      }
+    }
+
+    // Open Exports Folder on computer
+    async function triggerOpenFolder() {
+      try {
+        await fetch('/api/open-exports-folder', { method: 'POST' });
+      } catch (err) {
+        console.error("Failed to open folder:", err);
+      }
+    }
+
+    const openNavBtn = document.getElementById('open-folder-nav-btn');
+    if (openNavBtn) openNavBtn.addEventListener('click', triggerOpenFolder);
+
+    const openFolderBtn = document.getElementById('open-folder-btn');
+    if (openFolderBtn) openFolderBtn.addEventListener('click', triggerOpenFolder);
+
+    // Open single file in local Excel
+    async function openFileInExcel(filename) {
+      try {
+        await fetch(`/api/open-file/${encodeURIComponent(filename)}`, { method: 'POST' });
+      } catch (err) {
+        console.error("Failed to open file:", err);
+      }
+    }
+
+    let latestExcelFilename = "";
+    const openCurrentBtn = document.getElementById('open-current-excel-btn');
+    if (openCurrentBtn) {
+      openCurrentBtn.addEventListener('click', () => {
+        if (latestExcelFilename) {
+          openFileInExcel(latestExcelFilename);
+        }
+      });
+    }
+
+    // Window Load
+    window.addEventListener('DOMContentLoaded', () => {
+      initMap();
+      loadLocations();
+      loadExportsList();
+    });
+  </script>
+</body>
+</html>
+

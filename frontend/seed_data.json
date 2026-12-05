@@ -1,0 +1,682 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "slug": "restaurant",
+      "name_ar": "مطاعم",
+      "name_en": "Restaurants",
+      "icon": "🍽️",
+      "sort_order": 0,
+      "typical_duration_min": 75
+    },
+    {
+      "id": 2,
+      "slug": "cafe",
+      "name_ar": "كافيهات",
+      "name_en": "Cafes",
+      "icon": "☕",
+      "sort_order": 1,
+      "typical_duration_min": 90
+    },
+    {
+      "id": 3,
+      "slug": "park",
+      "name_ar": "حدائق ومتنزهات",
+      "name_en": "Parks",
+      "icon": "🌳",
+      "sort_order": 2,
+      "typical_duration_min": 120
+    },
+    {
+      "id": 4,
+      "slug": "museum",
+      "name_ar": "متاحف",
+      "name_en": "Museums",
+      "icon": "🏛️",
+      "sort_order": 3,
+      "typical_duration_min": 120
+    },
+    {
+      "id": 5,
+      "slug": "historical",
+      "name_ar": "أماكن تاريخية",
+      "name_en": "Historical sites",
+      "icon": "🕌",
+      "sort_order": 4,
+      "typical_duration_min": 120
+    },
+    {
+      "id": 6,
+      "slug": "entertainment",
+      "name_ar": "ترفيه",
+      "name_en": "Entertainment",
+      "icon": "🎡",
+      "sort_order": 5,
+      "typical_duration_min": 150
+    },
+    {
+      "id": 7,
+      "slug": "cinema",
+      "name_ar": "سينما",
+      "name_en": "Cinema",
+      "icon": "🎬",
+      "sort_order": 6,
+      "typical_duration_min": 150
+    },
+    {
+      "id": 8,
+      "slug": "mall",
+      "name_ar": "مولات",
+      "name_en": "Malls",
+      "icon": "🛍️",
+      "sort_order": 7,
+      "typical_duration_min": 120
+    },
+    {
+      "id": 9,
+      "slug": "nile",
+      "name_ar": "النيل",
+      "name_en": "Nile",
+      "icon": "⛵",
+      "sort_order": 8,
+      "typical_duration_min": 60
+    }
+  ],
+  "governorates": [
+    {
+      "id": 1,
+      "slug": "cairo",
+      "name_ar": "القاهرة",
+      "is_active": true,
+      "areas": [
+        {
+          "id": 1,
+          "slug": "downtown",
+          "name_ar": "وسط البلد",
+          "lat": 30.0444,
+          "lng": 31.2357
+        },
+        {
+          "id": 2,
+          "slug": "zamalek",
+          "name_ar": "الزمالك",
+          "lat": 30.0609,
+          "lng": 31.2194
+        },
+        {
+          "id": 3,
+          "slug": "islamic-cairo",
+          "name_ar": "القاهرة الإسلامية",
+          "lat": 30.0478,
+          "lng": 31.2625
+        },
+        {
+          "id": 4,
+          "slug": "heliopolis",
+          "name_ar": "مصر الجديدة",
+          "lat": 30.087,
+          "lng": 31.3225
+        },
+        {
+          "id": 5,
+          "slug": "nasr-city",
+          "name_ar": "مدينة نصر",
+          "lat": 30.0731,
+          "lng": 31.3456
+        },
+        {
+          "id": 6,
+          "slug": "new-cairo",
+          "name_ar": "القاهرة الجديدة",
+          "lat": 30.0292,
+          "lng": 31.4081
+        },
+        {
+          "id": 7,
+          "slug": "maadi",
+          "name_ar": "المعادي",
+          "lat": 29.9602,
+          "lng": 31.2569
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "slug": "giza",
+      "name_ar": "الجيزة",
+      "is_active": true,
+      "areas": [
+        {
+          "id": 8,
+          "slug": "giza-city",
+          "name_ar": "الجيزة",
+          "lat": 29.987,
+          "lng": 31.2118
+        },
+        {
+          "id": 9,
+          "slug": "pyramids",
+          "name_ar": "الأهرامات",
+          "lat": 29.9792,
+          "lng": 31.1342
+        },
+        {
+          "id": 10,
+          "slug": "6-october",
+          "name_ar": "٦ أكتوبر",
+          "lat": 29.9726,
+          "lng": 31.015
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "slug": "alexandria",
+      "name_ar": "الإسكندرية",
+      "is_active": false,
+      "areas": []
+    }
+  ],
+  "places": [
+    {
+      "name_ar": "حديقة الأزهر",
+      "name_en": "Al-Azhar Park",
+      "description": "حديقة كبيرة على تل بإطلالة على القاهرة الإسلامية، فيها مطاعم وكافيهات.",
+      "category_slug": "park",
+      "area_name": "القاهرة الإسلامية",
+      "address": null,
+      "lat": 30.0399,
+      "lng": 31.2658,
+      "price_level": 2,
+      "entry_fee": 30.0,
+      "avg_cost_per_person": 150.0,
+      "opening_hours": {
+        "default": [
+          "09:00",
+          "23:00"
+        ]
+      },
+      "rating": 4.6,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "المتحف المصري بالتحرير",
+      "name_en": "Egyptian Museum",
+      "description": "أقدم متحف آثار في المنطقة في ميدان التحرير.",
+      "category_slug": "museum",
+      "area_name": "وسط البلد",
+      "address": null,
+      "lat": 30.0478,
+      "lng": 31.2336,
+      "price_level": 2,
+      "entry_fee": 100.0,
+      "avg_cost_per_person": 100.0,
+      "opening_hours": {
+        "default": [
+          "09:00",
+          "17:00"
+        ]
+      },
+      "rating": 4.5,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "المتحف المصري الكبير",
+      "name_en": "Grand Egyptian Museum",
+      "description": "أكبر متحف آثار في العالم لحضارة واحدة.",
+      "category_slug": "museum",
+      "area_name": "الأهرامات",
+      "address": null,
+      "lat": 29.9942,
+      "lng": 31.119,
+      "price_level": 3,
+      "entry_fee": 200.0,
+      "avg_cost_per_person": 250.0,
+      "opening_hours": {
+        "default": [
+          "09:00",
+          "18:00"
+        ]
+      },
+      "rating": 4.8,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1544885935-98dd03b09034?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "خان الخليلي",
+      "name_en": "Khan El-Khalili",
+      "description": "سوق تاريخي عريق مليان محلات هدايا وكافيهات.",
+      "category_slug": "historical",
+      "area_name": "القاهرة الإسلامية",
+      "address": null,
+      "lat": 30.0478,
+      "lng": 31.2625,
+      "price_level": 1,
+      "entry_fee": 0.0,
+      "avg_cost_per_person": 120.0,
+      "opening_hours": {
+        "default": [
+          "10:00",
+          "23:30"
+        ]
+      },
+      "rating": 4.4,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "شارع المعز",
+      "name_en": "Al-Muizz Street",
+      "description": "شارع تاريخي مفتوح للمشي فيه مساجد وقصور تاريخية.",
+      "category_slug": "historical",
+      "area_name": "القاهرة الإسلامية",
+      "address": null,
+      "lat": 30.0517,
+      "lng": 31.2615,
+      "price_level": 1,
+      "entry_fee": 0.0,
+      "avg_cost_per_person": 80.0,
+      "opening_hours": {
+        "default": [
+          "09:00",
+          "22:00"
+        ]
+      },
+      "rating": 4.7,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "قلعة صلاح الدين",
+      "name_en": "Citadel of Saladin",
+      "description": "قلعة من العصور الوسطى فيها مساجد ومتاحف.",
+      "category_slug": "historical",
+      "area_name": "القاهرة الإسلامية",
+      "address": null,
+      "lat": 30.0287,
+      "lng": 31.2611,
+      "price_level": 2,
+      "entry_fee": 100.0,
+      "avg_cost_per_person": 100.0,
+      "opening_hours": {
+        "default": [
+          "08:00",
+          "17:00"
+        ]
+      },
+      "rating": 4.6,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1580834341580-8c17a3a63062?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "برج القاهرة",
+      "name_en": "Cairo Tower",
+      "description": "برج بإطلالة بانورامية على القاهرة والنيل.",
+      "category_slug": "historical",
+      "area_name": "الزمالك",
+      "address": null,
+      "lat": 30.0459,
+      "lng": 31.2243,
+      "price_level": 2,
+      "entry_fee": 200.0,
+      "avg_cost_per_person": 250.0,
+      "opening_hours": {
+        "default": [
+          "09:00",
+          "00:00"
+        ]
+      },
+      "rating": 4.3,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1509356843151-3e7d96241e11?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "أهرامات الجيزة",
+      "name_en": "Giza Pyramids",
+      "description": "المنطقة الأثرية الأشهر في مصر.",
+      "category_slug": "historical",
+      "area_name": "الأهرامات",
+      "address": null,
+      "lat": 29.9792,
+      "lng": 31.1342,
+      "price_level": 3,
+      "entry_fee": 200.0,
+      "avg_cost_per_person": 300.0,
+      "opening_hours": {
+        "default": [
+          "08:00",
+          "17:00"
+        ]
+      },
+      "rating": 4.7,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "حديقة الأورمان",
+      "name_en": "Orman Garden",
+      "description": "حديقة نباتية قديمة في الجيزة.",
+      "category_slug": "park",
+      "area_name": "الجيزة",
+      "address": null,
+      "lat": 30.0289,
+      "lng": 31.2112,
+      "price_level": 1,
+      "entry_fee": 10.0,
+      "avg_cost_per_person": 60.0,
+      "opening_hours": {
+        "default": [
+          "09:00",
+          "17:00"
+        ]
+      },
+      "rating": 4.2,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "قصر المنيل",
+      "name_en": "Manial Palace",
+      "description": "قصر وحديقة على جزيرة الروضة بتصميم مميز.",
+      "category_slug": "museum",
+      "area_name": "الجيزة",
+      "address": null,
+      "lat": 30.0262,
+      "lng": 31.2253,
+      "price_level": 2,
+      "entry_fee": 100.0,
+      "avg_cost_per_person": 120.0,
+      "opening_hours": {
+        "default": [
+          "09:00",
+          "16:00"
+        ]
+      },
+      "rating": 4.3,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1565008447742-97f6f38c985c?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "مطعم فلفلة",
+      "name_en": "Felfela",
+      "description": "مطعم مصري تقليدي شهير في وسط البلد.",
+      "category_slug": "restaurant",
+      "area_name": "وسط البلد",
+      "address": null,
+      "lat": 30.0477,
+      "lng": 31.2398,
+      "price_level": 1,
+      "entry_fee": null,
+      "avg_cost_per_person": 120.0,
+      "opening_hours": {
+        "default": [
+          "08:00",
+          "00:00"
+        ]
+      },
+      "rating": 4.1,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "أبو السيد",
+      "name_en": "Abou El Sid",
+      "description": "مطعم مصري بديكور أنيق في الزمالك.",
+      "category_slug": "restaurant",
+      "area_name": "الزمالك",
+      "address": null,
+      "lat": 30.062,
+      "lng": 31.2203,
+      "price_level": 3,
+      "entry_fee": null,
+      "avg_cost_per_person": 450.0,
+      "opening_hours": {
+        "default": [
+          "12:00",
+          "01:00"
+        ]
+      },
+      "rating": 4.4,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "مقهى الفيشاوي",
+      "name_en": "El Fishawy Cafe",
+      "description": "مقهى عريق في خان الخليلي.",
+      "category_slug": "cafe",
+      "area_name": "القاهرة الإسلامية",
+      "address": null,
+      "lat": 30.0476,
+      "lng": 31.2627,
+      "price_level": 1,
+      "entry_fee": null,
+      "avg_cost_per_person": 70.0,
+      "opening_hours": {
+        "default": [
+          "00:00",
+          "23:59"
+        ]
+      },
+      "rating": 4.3,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "كافيه ريش",
+      "name_en": "Cafe Riche",
+      "description": "مقهى ثقافي تاريخي في وسط البلد.",
+      "category_slug": "cafe",
+      "area_name": "وسط البلد",
+      "address": null,
+      "lat": 30.0468,
+      "lng": 31.2385,
+      "price_level": 2,
+      "entry_fee": null,
+      "avg_cost_per_person": 150.0,
+      "opening_hours": {
+        "default": [
+          "10:00",
+          "23:00"
+        ]
+      },
+      "rating": 4.2,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "سيتي ستارز",
+      "name_en": "City Stars",
+      "description": "من أكبر المولات في القاهرة، فيها سينما وأكل ومحلات.",
+      "category_slug": "mall",
+      "area_name": "مدينة نصر",
+      "address": null,
+      "lat": 30.0731,
+      "lng": 31.3456,
+      "price_level": 3,
+      "entry_fee": null,
+      "avg_cost_per_person": 300.0,
+      "opening_hours": {
+        "default": [
+          "10:00",
+          "00:00"
+        ]
+      },
+      "rating": 4.4,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1519567241046-7f570eee3ce6?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "كايرو فيستيفال سيتي",
+      "name_en": "Cairo Festival City",
+      "description": "مول كبير في التجمع الخامس.",
+      "category_slug": "mall",
+      "area_name": "القاهرة الجديدة",
+      "address": null,
+      "lat": 30.0292,
+      "lng": 31.4081,
+      "price_level": 3,
+      "entry_fee": null,
+      "avg_cost_per_person": 350.0,
+      "opening_hours": {
+        "default": [
+          "10:00",
+          "00:00"
+        ]
+      },
+      "rating": 4.4,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1567449303078-57ad995bd301?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "مول مصر",
+      "name_en": "Mall of Egypt",
+      "description": "مول ضخم في ٦ أكتوبر فيه ترفيه وسينما.",
+      "category_slug": "mall",
+      "area_name": "٦ أكتوبر",
+      "address": null,
+      "lat": 29.9726,
+      "lng": 31.015,
+      "price_level": 3,
+      "entry_fee": null,
+      "avg_cost_per_person": 350.0,
+      "opening_hours": {
+        "default": [
+          "10:00",
+          "00:00"
+        ]
+      },
+      "rating": 4.4,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1581417478175-a9ef18f210c2?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "ميري لاند",
+      "name_en": "Merryland Park",
+      "description": "حديقة عائلية في مصر الجديدة.",
+      "category_slug": "park",
+      "area_name": "مصر الجديدة",
+      "address": null,
+      "lat": 30.0903,
+      "lng": 31.3228,
+      "price_level": 2,
+      "entry_fee": 30.0,
+      "avg_cost_per_person": 150.0,
+      "opening_hours": {
+        "default": [
+          "10:00",
+          "22:00"
+        ]
+      },
+      "rating": 4.0,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "فلوكة على النيل - جاردن سيتي",
+      "name_en": "Felucca ride at Garden City",
+      "description": "رحلة فلوكة قصيرة على النيل.",
+      "category_slug": "nile",
+      "area_name": "وسط البلد",
+      "address": null,
+      "lat": 30.0345,
+      "lng": 31.2308,
+      "price_level": 1,
+      "entry_fee": null,
+      "avg_cost_per_person": 60.0,
+      "opening_hours": {
+        "default": [
+          "10:00",
+          "00:00"
+        ]
+      },
+      "rating": 4.5,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    },
+    {
+      "name_ar": "كورنيش المعادي",
+      "name_en": "Maadi Corniche",
+      "description": "كورنيش للمشي ومشاهدة النيل في المعادي.",
+      "category_slug": "nile",
+      "area_name": "المعادي",
+      "address": null,
+      "lat": 29.9602,
+      "lng": 31.2569,
+      "price_level": 1,
+      "entry_fee": 0.0,
+      "avg_cost_per_person": 40.0,
+      "opening_hours": {
+        "default": [
+          "00:00",
+          "23:59"
+        ]
+      },
+      "rating": 4.0,
+      "phone": null,
+      "website": null,
+      "image_url": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=800&q=80",
+      "is_featured": false,
+      "is_active": true
+    }
+  ]
+}
