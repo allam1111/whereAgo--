@@ -49,7 +49,7 @@ document.addEventListener("keydown", function (e) {
   }
 });
 (function () {
-  const theme = localStorage.getItem("ekhrog:theme") || "light";
+  const theme = localStorage.getItem("ekhrog:theme") || "dark";
   document.documentElement.setAttribute("data-theme", theme);
   document.addEventListener("DOMContentLoaded", function () {
     updateThemeBtn();

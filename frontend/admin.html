@@ -333,7 +333,7 @@
       updateThemeBtn();
     }
     (function() {
-      const t = localStorage.getItem("ekhrog:theme") || "light";
+      const t = localStorage.getItem("ekhrog:theme") || "dark";
       document.documentElement.setAttribute("data-theme", t);
       document.addEventListener("DOMContentLoaded", updateThemeBtn);
     })();
