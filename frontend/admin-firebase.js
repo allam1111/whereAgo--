@@ -125,11 +125,11 @@ async function uploadToCloudinary(file) {
 
 /* ---------------------------------------------------------- Dashboard Logic */
 async function initDashboard() {
+  setupExcelImport();
+  setupFormEvents();
   await loadCategories();
   await loadPlaces();
   await loadSuggestions();
-  setupExcelImport();
-  setupFormEvents();
 }
 
 async function loadCategories() {
@@ -583,6 +583,9 @@ function setupExcelImport() {
   const dropZone = $("#drop-zone");
   const fileInput = $("#excel-file-input");
   const statusBox = $("#excel-status");
+  if (!dropZone || !fileInput || !statusBox) return;
+  if (dropZone.dataset.bound) return;
+  dropZone.dataset.bound = "1";
 
   // Drag and drop events
   dropZone.addEventListener("dragover", (e) =>{ e.preventDefault(); dropZone.classList.add("dragover"); });
@@ -603,10 +606,22 @@ function setupExcelImport() {
       .replace(/\.csv$/i, "")
       .replace(/^Places_/i, "")
       .replace(/_\d{8}_\d{6}$/, "")
-      .replace(/^(القاهرة|الجيزة)_/, "")
+      .replace(/^(القاهرة|الجيزة|الإسكندرية|الاسكندرية|القليوبية|الشرقية|الدقهلية|الغربية|المنوفية|البحيرة|كفر_الشيخ|كفر الشيخ|دمياط|بورسعيد|الإسماعيلية|السويس|البحر_الأحمر|البحر الأحمر|جنوب_سيناء|جنوب سيناء|شمال_سيناء|شمال سيناء|مطروح|الفيوم|بني_سويف|بني سويف|المنيا|أسيوط|سوهاج|قنا|الأقصر|أسوان|الوادي_الجديد|الوادي الجديد)[_\s]+/, "")
       .replace(/_/g, " ")
       .trim();
     return cleaned || "القاهرة";
+  }
+
+  async function ensureXlsxLoaded() {
+    if (typeof window.XLSX !== "undefined") return window.XLSX;
+    await new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js";
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("تعذر تحميل مكتبة قراءة Excel (XLSX). تأكد من اتصالك بالإنترنت."));
+      document.head.appendChild(s);
+    });
+    return window.XLSX;
   }
 
   function detectCategorySlug(rawCat, sheetName) {
@@ -636,13 +651,20 @@ function setupExcelImport() {
     reader.onload = async (e) =>{
       try {
         const defaultArea = extractAreaFromFilename(file.name);
-        const fsSnap = await getDocs(query(collection(db, "places")));
         const fsByKey = new Map();
-        fsSnap.docs.forEach((d) => {
-          const pd = d.data();
-          const k = `${String(pd.name_ar || "").trim().toLowerCase()}|${String(pd.area_name || "").trim().toLowerCase()}`;
-          if (pd.name_ar) fsByKey.set(k, { id: d.id, ...pd });
-        });
+        if (allPlaces && allPlaces.length > 0) {
+          allPlaces.forEach((pd) => {
+            const k = `${String(pd.name_ar || "").trim().toLowerCase()}|${String(pd.area_name || "").trim().toLowerCase()}`;
+            if (pd.name_ar) fsByKey.set(k, pd);
+          });
+        } else {
+          const fsSnap = await getDocs(query(collection(db, "places")));
+          fsSnap.docs.forEach((d) => {
+            const pd = d.data();
+            const k = `${String(pd.name_ar || "").trim().toLowerCase()}|${String(pd.area_name || "").trim().toLowerCase()}`;
+            if (pd.name_ar) fsByKey.set(k, { id: d.id, ...pd });
+          });
+        }
 
         const getCol = (row, keys) => {
           for (const k of keys) {
@@ -681,14 +703,15 @@ function setupExcelImport() {
             }
           }
         } else {
+          const xlsxLib = await ensureXlsxLoaded();
           const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: "array" });
+          const workbook = xlsxLib.read(data, { type: "array" });
 
           for (const sheetName of workbook.SheetNames) {
             if (sheetName.includes("الملخص") || sheetName.includes("الإحصائيات")) continue;
             const ws = workbook.Sheets[sheetName];
             // Detect actual header row in first 6 rows in case of a title banner
-            const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+            const matrix = xlsxLib.utils.sheet_to_json(ws, { header: 1, defval: "" });
             let headerRowIdx = 0;
             for (let rIdx = 0; rIdx < Math.min(6, matrix.length); rIdx++) {
               const cells = (matrix[rIdx] || []).map((c) => String(c).trim().toLowerCase());
@@ -697,7 +720,7 @@ function setupExcelImport() {
                 break;
               }
             }
-            const sheetRows = XLSX.utils.sheet_to_json(ws, { defval: "", range: headerRowIdx });
+            const sheetRows = xlsxLib.utils.sheet_to_json(ws, { defval: "", range: headerRowIdx });
             if (!sheetRows || !sheetRows.length) continue;
 
             for (const row of sheetRows) {
@@ -731,7 +754,8 @@ function setupExcelImport() {
             const phone = getCol(row, ["رقم الهاتف", "رقم التواصل", "الهاتف", "phone", "Phone"]);
             const website = getCol(row, ["الموقع الإلكتروني", "website", "Website"]);
             const mapUrl = getCol(row, ["رابط خرائط جوجل", "رابط الخريطة", "map", "Google Maps", "maps_url", "الموقع"]);
-            const detailedAddr = getCol(row, ["العنوان التفصيلي", "العنوان", "address", "Address"]);
+            const detailedAddrRaw = getCol(row, ["العنوان التفصيلي", "العنوان", "address", "Address"]);
+            const detailedAddr = String(detailedAddrRaw || "").replace(/[\uE000-\uF8FF]/g, "").trim();
             const cost = getCol(row, ["التكلفة", "التكلفة للفرد", "السعر", "cost", "avg_cost_per_person", "الميزانية"]);
             const img = getCol(row, ["رابط الصورة", "الصورة", "image_url", "image", "صورة"]);
             const desc = getCol(row, ["الوصف", "description", "ملاحظات"]) || rawCat || "";
@@ -786,6 +810,10 @@ function setupExcelImport() {
         statusBox.style.color = "var(--bad)";
         statusBox.textContent = "حدث خطأ أثناء قراءة الملف: " + err.message;
       }
+    };
+    reader.onerror = () => {
+      statusBox.style.color = "var(--bad)";
+      statusBox.textContent = "تعذر قراءة الملف من المتصفح.";
     };
     reader.readAsArrayBuffer(file);
   }
